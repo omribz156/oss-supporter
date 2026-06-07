@@ -34,6 +34,7 @@ Add newest first:
 
 | Period | Snapshot | Tokens | Public repos referenced | Accepted / merged outcomes |
 | --- | --- | ---: | ---: | ---: |
+| 2026-06-07 checkpoint | [snapshot](2026-06-07.md) | 1,523,011,192 | 126 tracked items | 60+ |
 | 2026-05 | [snapshot](2026-05.md) | 1,473,567,820 | 121 | 39 |
 
 Template: [impact-snapshot.md](../templates/impact-snapshot.md).

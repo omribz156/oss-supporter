@@ -10,6 +10,9 @@
 - Added portable helper tools for lead scoring, repo capability checks, source-truth checks, PR body drafts, and cleanup diagnosis.
 - Added portable OSS workflow skills for scouting, PR flow, and review follow-up.
 - Added portable GitHub status scripts for compact PR/comment follow-up.
+- Added a June 7, 2026 impact checkpoint and refreshed README impact examples with newer merged work.
+- Refreshed public maintainer lessons with newer review signals around channel semantics, active docs trees, signed commits, and direction changes.
+- Added a public DataDog Saluki lifecycle case study for a code-level review/follow-up loop.
 
 ## 0.1.0 - 2026-05-20
 

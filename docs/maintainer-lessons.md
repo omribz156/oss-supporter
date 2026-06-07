@@ -33,6 +33,9 @@ this public and sanitized: name public projects only when the lesson is useful.
   fail in the actual Storybook/demo layout.
 - Regression tests should hit the original boundary. Config bugs often need
   import-time or env-loading coverage, not only downstream object mutation.
+- Preserve behavioral contracts when changing primitives. For example, replacing
+  a broadcast channel with bounded queues must still preserve multi-subscriber
+  delivery semantics, not only improve backpressure.
 - Compatibility flags need version gates when a CLI supports older tool
   versions.
 - Platform-level constraints can be wider than the reported feature path. If a
@@ -41,6 +44,14 @@ this public and sanitized: name public projects only when the lesson is useful.
   modifier conventions unless maintainers confirm a different strategy.
 - Sourced shell helpers should avoid leaking strict mode or exiting the caller's
   shell.
+- Docs repos can carry legacy and current publication trees at the same time.
+  Patch the active publishing source, not the visible-but-deprecated mirror.
+- Strict organizations may require every commit in a PR to satisfy signature or
+  verification gates. Check this early; rewriting history late is possible but
+  noisy.
+- If maintainers reject the direction rather than the implementation, stand
+  down cleanly and record the decision. Do not keep polishing a path they do not
+  want.
 
 ## Public Voice Reminder
 

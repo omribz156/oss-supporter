@@ -19,23 +19,28 @@ editor, or manual workflow that can follow the gates.
 
 ## Current Impact
 
-Latest public receipt: [May 2026](impact/2026-05.md), updated through
-2026-05-28.
+Latest public receipt: [June 7, 2026 checkpoint](impact/2026-06-07.md).
 
-| Tokens used | Public repos referenced | Open PRs tracked | Accepted/merged outcomes | Public comments/replies |
+| Tokens used | Tracked public items | Open PRs tracked | Merged PRs visible on GitHub | Accepted/adopted outcomes |
 | ---: | ---: | ---: | ---: | ---: |
-| 1,473,567,820 | 121 | 116 | 39 | 39 |
+| 1,523,011,192 | 126 | 93 | 52 | 60+ |
 
 Recent accepted work includes focused fixes in
 [OpenTelemetry JS](https://github.com/open-telemetry/opentelemetry-js/pull/6722),
+[OpenTelemetry .NET](https://github.com/open-telemetry/opentelemetry-dotnet/pull/7302),
 [containerd/nerdctl](https://github.com/containerd/nerdctl/pull/4909),
+[DataDog Saluki](https://github.com/DataDog/saluki/pull/1671),
 [Microsoft Physical AI Toolchain](https://github.com/microsoft/physical-ai-toolchain/pulls?q=is%3Apr+author%3Aomribz156),
 [Microsoft VS Code DocumentDB](https://github.com/microsoft/vscode-documentdb/pull/664),
 [Elastic CLI](https://github.com/elastic/cli/pulls?q=is%3Apr+author%3Aomribz156),
 [JFrog Credentials Provider](https://github.com/jfrog/jfrog-credentials-provider/pull/79),
+[NVIDIA-NeMo Curator](https://github.com/NVIDIA-NeMo/Curator/pull/2029),
+[NVIDIA NemoClaw](https://github.com/NVIDIA/NemoClaw/pulls?q=is%3Apr+author%3Aomribz156),
+[Mellanox Network Operator Docs](https://github.com/Mellanox/network-operator-docs/pull/374),
 [Loxia OnBuzz](https://github.com/Loxia-ai/onbuzz-community/pulls?q=is%3Apr+author%3Aomribz156),
 [Open QA](https://github.com/MyNameIsEdi/open-qa/pulls?q=is%3Apr+author%3Aomribz156),
 [monday vibe](https://github.com/mondaycom/vibe/pulls?q=is%3Apr+author%3Aomribz156),
+[Shopify Roast](https://github.com/Shopify/roast/pull/888),
 and [shadcn-vue](https://github.com/unovue/shadcn-vue/pull/1827).
 
 ## Start In One Paste
@@ -108,7 +113,7 @@ Use these defaults even when the agent is autonomous:
 | Public action | Human approves the target and message |
 | Private data | Keep raw logs, credentials, local notes, and claims outside this repo |
 | Scouting | Reject stale, duplicate, crowded, or unclear targets before cloning |
-| Patches | Prefer focused docs, tests, repros, CI fixes, and small code changes |
+| Patches | Prefer focused bug fixes, tests, repros, CI fixes, SDK/API correctness, and small code changes |
 | Disclosure | Mention agent assistance plainly in PRs/comments |
 | Impact | Publish aggregate totals and links, not raw sessions |
 
@@ -248,7 +253,7 @@ python tools/source-truth/source_truth_check.py path/to/repo --touched docs/exam
 Use the meter to create a private `.local.*` snapshot, review it, then publish a
 sanitized public receipt under [impact/](impact/README.md).
 
-Latest public receipt: [May 2026](impact/2026-05.md).
+Latest public receipt: [June 7, 2026 checkpoint](impact/2026-06-07.md).
 
 Public receipts should show the useful part:
 
@@ -281,7 +286,8 @@ Optional agent workflows live in [skills/](skills/README.md).
 For a fake private workbench shape, see
 [examples/minimal-workbench](examples/minimal-workbench/README.md). For a
 merged-work lifecycle example, see
-[examples/lifecycle-case-study.md](examples/lifecycle-case-study.md).
+[VS Code DocumentDB](examples/lifecycle-case-study.md). For a meatier code
+review loop, see [DataDog Saluki](examples/datadog-saluki-case-study.md).
 
 Before publishing copied workbench material, run the public-boundary checker:
 
