@@ -10,17 +10,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-
-function Invoke-GhJson {
-  param([string[]]$GhArgs)
-
-  $output = & gh @GhArgs
-  if ($LASTEXITCODE -ne 0) {
-    throw ($output -join "`n")
-  }
-
-  return ($output -join "`n") | ConvertFrom-Json
-}
+. "$PSScriptRoot/github.ps1"
 
 function Compress-Body {
   param([string]$Body)
@@ -32,10 +22,12 @@ function Compress-Body {
 }
 
 $pr = Invoke-GhJson -GhArgs @("pr", "view", "$Number", "--repo", $Repo, "--json", "url,title,state,mergedAt,mergeStateStatus,reviewDecision,isDraft,author,headRefName,baseRefName,comments,reviews,statusCheckRollup,commits,updatedAt")
-$inlineComments = Invoke-GhJson -GhArgs @("api", "repos/$Repo/pulls/$Number/comments")
+$pages = Invoke-GhJson -GhArgs @("api", "repos/$Repo/pulls/$Number/comments", "--paginate", "--slurp")
+$inlineComments = @(foreach ($page in $pages) { $page })
 
-$failedChecks = @($pr.statusCheckRollup | Where-Object { $_.conclusion -in @("FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED") })
-$pendingChecks = @($pr.statusCheckRollup | Where-Object { $_.status -and $_.status -ne "COMPLETED" })
+$rollup = @(Convert-StatusChecks $pr.statusCheckRollup)
+$failedChecks = @($rollup | Where-Object { $_.conclusion -in @("FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED") })
+$pendingChecks = @($rollup | Where-Object { $_.status -and $_.status -ne "COMPLETED" })
 
 $result = [pscustomobject]@{
   Repo = $Repo

@@ -1,0 +1,113 @@
+# Contribution workflow
+
+Use this for GitHub issues that lead to a PR or a top-level issue comment.
+Each private batch contains one folder per action. The helper reads GitHub
+and writes local files. The contributor chooses the issue, writes the fix,
+interprets the tests and sends reviewed work separately.
+
+Use Python 3.10+, Git and authenticated GitHub CLI. Run from the playbook
+root. Choose a private directory outside any public checkout. Keep command
+arguments and test output free of credentials.
+
+## Select and start
+
+```sh
+python tools/status/flow.py scout example/project --limit 5
+python tools/status/flow.py start ../batch/A "example/project#7"
+```
+
+Scout ranks a sample of up to 20 open issues. Use `start` directly for
+a known issue. Read the [lead history](../lead-score/README.md), check for
+other work by topic and apply the [validation gates](../../docs/validation-gates.md).
+The score is advisory. A new item starts in waiting and can appear alongside
+finished work. Keep the saved issue snapshot in `lead.json`.
+
+## Reproduce and verify
+
+Use a clean local checkout. Inspect the project and its build steps before
+running code. Rebuild each revision when tests import generated files.
+Run a focused command against the original behavior. If the regression test
+is new, commit it locally first and pass the full original commit with
+`run --base BASE_SHA`. Keep that test in the final patch.
+
+```sh
+python tools/status/flow.py run ../batch/A before ../project -- node --test --test-reporter=tap test/lines.js
+```
+
+Read `before.log`. A failing command exits 1 and saves its actual exit code.
+Check that the failure reproduces the issue. Implement the fix, commit the
+candidate locally and rebuild. Repeat the same command on the same platform.
+
+```sh
+python tools/status/flow.py run ../batch/A after ../project -- node --test --test-reporter=tap test/lines.js
+```
+
+The runner executes only the supplied arguments, with the checkout as its
+working directory and the caller's environment. It captures stdout and
+stderr, records the tested commits, checks Git whitespace and saves
+`fix.patch` from the base to the candidate. A clean Git status cannot establish
+the freshness of ignored build outputs. Inspect patches for unrelated files.
+Use a new slice for retries to preserve the earlier logs.
+
+## Prepare one review
+
+Set `why` in `item.json` to the observed problem and result. Write the
+reproduction, policy links, limitations and checks in `evidence.md`.
+For a ready action, set `state` to `ready` and put the exact message with
+its disclosure in `body.md`. Follow [the voice guide](../../docs/public-voice.md).
+
+| Field | Use |
+| --- | --- |
+| `kind` | `PR` for the issue's repository or `Comment` for the issue itself. Only PRs require both runs, a passing candidate and a title. |
+| `cases` | Optional. Add `tap` for flat Node logs or `cargo` for one Rust test binary. For `json`, supply [case results](README.md#compare-regression-cases) in `base.json` and `candidate.json` with tested commit SHAs as revisions. |
+| `state` | Use `input` or `waiting` with a specific `reason` for a blocker. A verified receipt moves a ready item to delivered. |
+| `disclosure` | Defaults to `AI-assisted.`. Use the applicable project wording. |
+
+```sh
+python tools/status/flow.py review ../batch
+python tools/status/flow.py review ../batch --diff
+```
+
+Share the private preview with the operator. Use `--preview review2.md` to
+save a revised preview and specify that name on subsequent checks and
+recording. Unchanged items can still use their earlier approval.
+
+## Recheck and deliver
+
+```sh
+python tools/status/flow.py check ../batch/A --approved
+```
+
+Use `--approved` only to record approval already received for this action.
+Omit it to inspect or resume. The local approval record applies to the exact
+item fingerprint. The command checks the issue's latest activity, availability,
+ownership and linked attempts. PRs also check the default branch against
+the tested base. A changed signal needs inspection. Carry approval forward
+when its scope and evidence still hold. A successful command alone grants
+no permission to publish.
+
+Before sending, confirm current project guidance, intended branch and
+the actual diff. Check for prior delivery, including after a timeout.
+Send once with the normal project tools. Verify the result using the live
+URL, expected author and numeric GitHub object ID from the response.
+
+```sh
+python tools/status/flow.py record ../batch/A https://github.com/example/project/pull/8 contributor 41
+python tools/status/flow.py review ../batch --preview delivered.md
+python tools/status/flow.py follow ../batch ../first.json
+python tools/status/flow.py follow ../batch ../second.json --previous ../first.json
+```
+
+For a comment, use its URL ending in `#issuecomment-123` and comment ID.
+Recording compares the live object with the reviewed wording, identity
+and applicable PR title and head. A mismatch calls for investigation.
+A saved receipt prevents rechecking the same item for delivery. Follow
+refreshes verified destinations directly, including current PR threads
+and CI. It reports issue activity by timestamp. Read the actual feedback
+before replying. Use one contributor per batch and keep the last reviewed
+snapshot as baseline.
+
+Use the [general preview](README.md#private-review-preview) for other actions,
+including new issues, review replies, non-default bases or external test
+matrices. The [account inbox](README.md#follow-up-inbox) covers older work
+without receipts.

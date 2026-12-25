@@ -13,8 +13,12 @@
 - Repo state:
 - Issue state:
 - Duplicate search:
-- Maintainer signal:
-- AI/automation policy:
+- Requester and role in the target repo (or unknown):
+- Target maintainer position on this change (link or no position found):
+- Project guidance link (or no guidance found):
+- Code and test assistance:
+- Public writing and disclosure:
+- Required personal checks and any outstanding input:
 - Legal/account gates:
 
 ## Intended Help
@@ -31,17 +35,27 @@ Out:
 
 - 
 
+## Bug follow-up (private)
+
+- Fix and diff:
+- Reproduction and result before the fix:
+- Regression test and result after the fix:
+- For a report without a patch, reason and next step:
+
+## Changes
+
+-
+
 ## Verification
 
-- 
+-
 
 ## Public Disclosure
 
 Planned wording:
 
 ```text
-This was implemented with agent assistance, with the patch kept focused and
-manually reviewed before sending.
+AI-assisted.
 ```
 
 ## Outcome

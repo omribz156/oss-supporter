@@ -32,6 +32,11 @@ Suggested public docs in this repo:
 
 1. Define the lane: one-off, durable relationship, company-backed, local/community OSS, ecosystem, or specific repo/org.
 2. Search metadata first. Prefer repo state, issue state, labels, comment count, last update, assignees, and duplicate PR checks.
+   [Review referenced PRs](../../tools/lead-score/README.md) including closed
+   attempts. Record what previous reviewers asked for before proposing another fix.
+   Separate the requester's role from the target maintainers' position.
+   Link a decision on this change or record `no position found`.
+   See [Who wants the change?](../../docs/validation-gates.md#who-wants-the-change).
 3. Reject before clone, dependency install, body-heavy issue reads, or implementation planning.
 4. Check shared claims before proceeding. Do not collide with existing public action.
 5. For viable targets, decide the smallest useful action: comment, repro, docs, test, CI, or code.
@@ -48,7 +53,7 @@ Hard reject when:
 - thread is crowded with drive-by comments and no maintainer response
 - issue is vague, huge, product-directional, or requires maintainer-only context
 - repo looks like contribution bait, classroom work, generated fixtures, or no real product
-- project policy rejects AI-assisted contributions
+- [project guidance](../../docs/validation-gates.md#assistance-and-review) prohibits the assistance needed for the proposed action
 - work requires account creation, payment, private identity, unclear legal action, or live security probing
 
 Quarantine when the lead might be useful but likely expensive: vague good-first
@@ -89,9 +94,9 @@ Status words:
 
 End with the strongest next target, not a giant backlog.
 
-## Parallel Scouts
+## Optional Parallel Scouts
 
-Use subagents or parallel workers only when your environment supports it and the
-questions are narrow and independent. Scouts may research, inspect, summarize,
+One agent can run the entire loop. If parallel work is available and authorized,
+split only narrow, independent questions. Scouts may research, inspect, summarize,
 and recommend. They must not post, patch, contact maintainers, spend money, run
 live security probes, or make final reputation calls.

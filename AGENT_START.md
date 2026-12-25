@@ -4,8 +4,9 @@ Use this when an operator gives you the OSS Supporter repo link.
 
 ## First Response
 
-Read the repo as a playbook, then ask where to begin. Do not scan or take public
-action first.
+Read the repo as a playbook. When the operator has already chosen a task,
+resume it from the last receipt. Otherwise ask where to begin before scanning
+or taking public action.
 
 ```text
 I read the OSS Supporter playbook. Where would you like to start:
@@ -31,22 +32,23 @@ Start by asking me where I want to begin:
 6. Just explain the workflow
 
 Do not scan, clone, patch, post, or open a PR until I choose a starting point.
-Do not take public action until I approve the target and message.
+Show me the target, diff, checks and final message together for approval before public action.
 ```
 
 ## Fast Tool Map
 
 | Mode | Start here |
 | --- | --- |
+| Issue through follow-up | [Private contribution workflow](tools/status/flow.md) |
 | Scout | `tools/lead-score` plus `docs/validation-gates.md` |
 | Prepare PR | `tools/repo-capability`, `tools/source-truth`, `tools/pr-body-builder` |
 | Follow up | `tools/status` plus `docs/review-followup.md` |
-| Publish impact | `tools/token-meter` plus `tools/public-boundary` |
+| Publish impact | [GitHub counts](tools/status/README.md), optional `tools/token-meter` and `tools/public-boundary` |
 | Clean workbench | `tools/cleanup-doctor` |
 
 ## Guardrails
 
-- Ask before public action.
+- Use [one review](docs/public-voice.md#one-review-before-sending) for the batch. Carry approval forward for unchanged actions.
 - Keep raw workbench data private.
 - Disclose agent assistance honestly.
 - Reject weak leads before clone/install/patch.

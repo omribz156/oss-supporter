@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -23,10 +24,7 @@ SKIP_DIRS = {
     "work",
 }
 
-SKIP_PARTS = {
-    ("impact", "raw"),
-    ("tools", "token-meter", "tests", "fixtures"),
-}
+FIXTURE_DIR = Path("tools/token-meter/tests/fixtures")
 
 TEXT_SUFFIXES = {
     ".md",
@@ -41,7 +39,9 @@ TEXT_SUFFIXES = {
 }
 
 CONTENT_RULES = [
-    ("private-windows-path", re.compile(r"[A-Za-z]:\\(?:Users|projects)\\", re.IGNORECASE)),
+    ("private-windows-path", re.compile(r"[A-Za-z]:[\\/]+(?:Users|projects)[\\/]+", re.IGNORECASE)),
+    ("private-unix-path", re.compile(r"(?<![\w./])/(?:Users|home)/[\w.-]+")),
+    ("session-path", re.compile(r"\.codex[\\/]+(?:archived_)?sessions[\\/]+[\w-]")),
     ("raw-codex-directive", re.compile(r"^::git-", re.MULTILINE)),
     ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{20,}\b")),
     ("openai-token", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
@@ -65,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
     if findings:
         for finding in findings:
             where = str(finding.path.relative_to(root))
+            if any(pattern.search(where) for _, pattern in CONTENT_RULES):
+                where = "[redacted filename]"
             if finding.line:
                 where = f"{where}:{finding.line}"
             print(f"{where} | {finding.rule} | {finding.detail}")
@@ -84,8 +86,6 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 def scan(root: Path) -> list[Finding]:
     findings: list[Finding] = []
     for path in iter_publishable_files(root):
-        rel = path.relative_to(root)
-
         if ".local." in path.name:
             findings.append(Finding(path, "local-artifact", None, "local review artifact should stay untracked"))
         if path.suffix.lower() in {".jsonl", ".log"}:
@@ -103,31 +103,30 @@ def scan(root: Path) -> list[Finding]:
         for rule, pattern in CONTENT_RULES:
             for match in pattern.finditer(text):
                 line = text.count("\n", 0, match.start()) + 1
-                detail = match.group(0).splitlines()[0][:120]
-                findings.append(Finding(path, rule, line, detail))
+                findings.append(Finding(path, rule, line, "match redacted"))
 
     return findings
 
 
 def iter_publishable_files(root: Path):
     git_files = list_git_publishable_files(root)
-    if git_files is not None:
-        for path in git_files:
-            if should_scan_path(root, path):
-                yield path
-        return
-
-    for path in root.rglob("*"):
-        if path.is_file() and should_scan_path(root, path):
+    paths = git_files if git_files is not None else root.rglob("*")
+    for path in paths:
+        rel = path.relative_to(root)
+        if rel.is_relative_to(FIXTURE_DIR):
+            continue
+        # Git already excludes ignored files. Never skip a force-added log.
+        if git_files is None and (rel.is_relative_to("impact/raw") or SKIP_DIRS.intersection(rel.parts)):
+            continue
+        if path.is_file():
             yield path
 
 
 def list_git_publishable_files(root: Path) -> list[Path] | None:
     try:
         result = subprocess.run(
-            ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
             cwd=root,
-            text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             check=True,
@@ -135,28 +134,7 @@ def list_git_publishable_files(root: Path) -> list[Path] | None:
     except (OSError, subprocess.CalledProcessError):
         return None
 
-    return [root / line for line in result.stdout.splitlines() if line]
-
-
-def should_scan_path(root: Path, path: Path) -> bool:
-    try:
-        rel_parts = path.relative_to(root).parts
-    except ValueError:
-        return False
-
-    if any(part in SKIP_DIRS for part in rel_parts):
-        return False
-    if any(rel_parts[: len(skip)] == skip for skip in SKIP_PARTS):
-        return False
-    return path.is_file()
-
-
-def iter_files(root: Path):
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        if should_scan_path(root, path):
-            yield path
+    return [root / os.fsdecode(name) for name in result.stdout.split(b"\0") if name]
 
 
 if __name__ == "__main__":

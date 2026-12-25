@@ -7,7 +7,14 @@ and committed only after sanitization.
 
 Do not commit raw logs or session files.
 
-## Public Receipt Flow
+## GitHub counts
+
+Use the [account review](../tools/status/README.md) to save a private snapshot.
+Run `python tools/status/review.py impact ../review-1.json` offline. Check that
+open, merged and closed without merge sum to all authored PRs. Publish only
+reviewed aggregates. Report token totals separately when coverage is known.
+
+## Token Receipt Flow
 
 1. Generate a local snapshot:
 
@@ -34,6 +41,7 @@ Add newest first:
 
 | Period | Snapshot | Tokens | Public repos referenced | Accepted / merged outcomes |
 | --- | --- | ---: | ---: | ---: |
+| 2026-12-25 checkpoint | [snapshot](2026-12-25.md) | Unmeasured | 99 repositories | 61 authored PRs merged |
 | 2026-06-07 checkpoint | [snapshot](2026-06-07.md) | 1,523,011,192 | 126 tracked items | 60+ |
 | 2026-05 | [snapshot](2026-05.md) | 1,473,567,820 | 121 | 39 |
 

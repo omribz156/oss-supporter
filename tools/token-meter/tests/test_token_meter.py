@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import pathlib
 import sys
 import unittest
@@ -17,6 +18,23 @@ spec.loader.exec_module(token_meter)
 
 
 class TokenMeterTests(unittest.TestCase):
+    def test_cwd_filters_never_appear_in_exports(self):
+        args = token_meter.parse_args([
+            "--codex-home", str(FIXTURE_HOME),
+            "--include-cwd", "/work/oss-supporter",
+            "--include-cwd-regex", "secret-project.*",
+            "--since", "2026-05-20",
+        ])
+        report = token_meter.build_report(args)
+        self.assertEqual(report["tokens"]["total"], 65)
+        self.assertEqual(report["filters"], {
+            "since": "2026-05-20", "until": None,
+            "include_cwd_count": 1, "include_cwd_regex_count": 1,
+        })
+        for output in (json.dumps(report), token_meter.render_markdown(report), token_meter.render_console(report)):
+            self.assertNotIn("/work/oss-supporter", output)
+            self.assertNotIn("secret-project", output)
+
     def test_filters_by_cwd_and_aggregates_last_or_total_delta(self):
         args = token_meter.parse_args([
             "--codex-home",

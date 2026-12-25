@@ -2,6 +2,14 @@
 
 Impact should be public, aggregate, and honest.
 
+## Counting rules
+
+Start with the [account snapshot](../tools/status/README.md). Count a PR as
+merged only when GitHub reports a merge timestamp. A report fixed by someone
+else is a useful separate outcome. Avoid adding it to authored PR merges or
+combining incompatible historical snapshots. A workflow run, open PR and
+released feature are three different events.
+
 ## Track
 
 - issues triaged
@@ -58,8 +66,8 @@ python tools/token-meter/token_meter.py \
   --markdown-out impact/oss-supporter-impact.local.md
 ```
 
-Review generated files before publishing. Files ending in `.local.*` are ignored
-by default.
+Review generated files before publishing. Git ignores `impact/*.local.*`.
+Keep other private exports outside the public checkout.
 
 ## Public Display
 

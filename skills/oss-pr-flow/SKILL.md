@@ -13,6 +13,10 @@ memory.
 
 Use `oss-scout` first when the target is not yet validated.
 
+For an existing issue, prefer the [contribution workflow](../../tools/status/flow.md)
+when it fits. Run the same focused test on both revisions. Use one private
+review, record approval already received and verify the resulting receipt.
+
 ## First Reads
 
 When working inside an OSS Supporter-style workbench, read:
@@ -33,14 +37,24 @@ Suggested public docs in this repo:
 
 ## Public Action Gates
 
-Proceed after validation for:
+After validation, prepare these locally:
 
 - focused comments offering help
 - reproductions or narrowed triage notes
-- small docs, tests, CI, or bug fixes
+- focused docs, tests, CI, bug fixes or agreed ports
 - routine maintainer feedback updates
 
-Ask the operator before:
+Get operator approval for the target, final message and any patch before
+pushing, opening a PR or posting a comment. This includes review follow-ups.
+Provide all discussion text, titles, comments, replies and AI disclosures in
+the first review. Check [project expectations](../../docs/validation-gates.md#assistance-and-review)
+at intake. Group items needing personal input separately. Any clear approval
+of the ready-to-send review authorizes the selected actions. Follow the
+[operator's wording and scope](../../docs/public-voice.md#one-review-before-sending).
+Recheck relevance and prior receipts, send once and verify on GitHub.
+Ask again only about a material change or a new action.
+
+Also ask the operator before:
 
 - account creation
 - spending money
@@ -55,12 +69,21 @@ Ask the operator before:
 2. Create a work slice using `templates/work-slice.md` or the local equivalent.
 3. Read project policy: license, contribution docs, PR template, DCO/CLA signals, AI rules, and maintainer comments.
 4. Clone or inspect only after validation gates pass.
-5. Patch the smallest behavior that answers the issue. Do not redesign adjacent code silently.
-6. Add tests where they lower review burden; keep tests focused.
+5. For a confirmed bug, prepare the smallest fix and a regression test. Follow the [confirmed bug workflow](../../docs/operating-model.md#confirmed-bugs).
+6. Demonstrate the failure before the fix and success afterward where feasible. If another contributor owns the fix, verify their patch instead.
 7. Run focused verification first, then broader checks when cheap and relevant.
-8. Prepare public text with summary, verification, and disclosure near the end.
-9. Push/open PR or post comment only after reviewing final diff and public text.
+8. Pair any required report with the linked PR in the first review when permitted. If the report goes first, track the fix as active until submitted or explicitly blocked.
+9. Show the operator the final diff and public text. Publish only what they approve.
 10. Update slice, claims, scan notes, and follow-up ledger.
+
+Use the [batch review](../../templates/batch-review.md) even when a batch
+contains only one item. A test report alone leaves the public text unreviewed.
+Verify saved receipts with the [read-only helper](../../tools/status/README.md)
+and compare the remote file list and blobs against the approved tree.
+
+For repeatable matrices, [compare by case ID](../../tools/status/README.md#compare-regression-cases).
+Inspect lost coverage even when the pass count improves. On follow-up use
+`packet.py --diff` privately to identify changed actions before requesting review.
 
 ## Verification Language
 
@@ -83,19 +106,11 @@ Verification:
 Notes:
 - <known limitation, if any>
 
-This was implemented with agent assistance, with the patch kept focused and
-manually reviewed before sending.
+AI-assisted.
 ```
 
-Issue comment shape:
-
-```text
-I traced this through <file/source> and can take a focused pass on <scope>.
-
-The likely fix is <short concrete direction>. I will keep it limited to
-<boundary>. This would be agent-assisted, with the final patch manually
-reviewed before posting.
-```
+Use the [issue comment template](../../templates/issue-comment.md) when
+the comment adds evidence beyond the PR.
 
 Avoid agent theater, generic implementation-plan boilerplate, hype, fake
 certainty, pressure on maintainers, unexpanded acronyms, and paraphrased

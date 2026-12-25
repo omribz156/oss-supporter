@@ -17,15 +17,22 @@ before.
 It is model-agnostic, agent-agnostic, and OS-agnostic: use any assistant, CLI,
 editor, or manual workflow that can follow the gates.
 
-## Current Impact
+[Run the contribution workflow](tools/status/flow.md) to carry one issue
+from selection through a tested patch, review and follow-up.
 
-Latest public receipt: [June 7, 2026 checkpoint](impact/2026-06-07.md).
+## Recorded Impact
 
-| Tokens used | Tracked public items | Open PRs tracked | Merged PRs visible on GitHub | Accepted/adopted outcomes |
-| ---: | ---: | ---: | ---: | ---: |
-| 1,523,011,192 | 126 | 93 | 52 | 60+ |
+[25 December 2026 checkpoint](impact/2026-12-25.md) · [Project plan](docs/plan.md)
 
-Recent accepted work includes focused fixes in
+| Public repositories | PRs opened | Merged | Open | Closed without merge | Issues opened |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 99 | 188 | 61 | 58 | 69 | 18 |
+
+Counts cover public contributions outside the contributor's own namespace.
+The [June checkpoint](impact/2026-06-07.md) also records token usage and
+adopted work under a different counting method.
+
+Earlier accepted work includes focused fixes in
 [OpenTelemetry JS](https://github.com/open-telemetry/opentelemetry-js/pull/6722),
 [OpenTelemetry .NET](https://github.com/open-telemetry/opentelemetry-dotnet/pull/7302),
 [containerd/nerdctl](https://github.com/containerd/nerdctl/pull/4909),
@@ -82,7 +89,9 @@ Pick one mode:
 | Prepare | You approved one target | A focused comment, repro, docs fix, test, or PR plan |
 | Impact | You want a public receipt | Sanitized aggregate impact draft |
 
-Default first run: ask where to start. No surprise scans, no public action.
+One agent can run the whole workflow. Ask which mode to use before scanning
+or taking action.
+Returning after a break? [Rebuild your follow-up list](docs/review-followup.md#returning-after-a-break).
 
 ## Practical Toolkit
 
@@ -110,11 +119,11 @@ Use these defaults even when the agent is autonomous:
 
 | Boundary | Default |
 | --- | --- |
-| Public action | Human approves the target and message |
+| Public action | The operator reviews the target, diff, evidence and final message [together](docs/public-voice.md#one-review-before-sending) and approves what to send |
 | Private data | Keep raw logs, credentials, local notes, and claims outside this repo |
 | Scouting | Reject stale, duplicate, crowded, or unclear targets before cloning |
 | Patches | Prefer focused bug fixes, tests, repros, CI fixes, SDK/API correctness, and small code changes |
-| Disclosure | Mention agent assistance plainly in PRs/comments |
+| Disclosure | Use `AI-assisted.` by default and check [project expectations](docs/validation-gates.md#assistance-and-review) early |
 | Impact | Publish aggregate totals and links, not raw sessions |
 
 ## Install / Use Matrix
@@ -126,7 +135,7 @@ Most of the repo is plain Markdown. Tools are optional:
 | Read the playbook | Any browser, editor, or agent |
 | Run Python helpers | Python 3.10+ |
 | Check GitHub PR/issue status | GitHub CLI authenticated with `gh auth login` |
-| Use PowerShell status helpers | PowerShell 7+ preferred; Windows PowerShell usually works |
+| Use PowerShell status helpers | PowerShell 7 (`pwsh`) on macOS, Linux or Windows |
 | Parse Codex impact locally | Access to your own local Codex session logs |
 | Publish the repo | Run `tools/public-boundary` before pushing |
 
@@ -209,7 +218,9 @@ tools/      optional local helpers; never require a specific agent
 
 ## Impact Meter
 
-The public repo includes a local token usage scanner:
+The public repo includes a local token usage scanner. Replace `oss-supporter`
+with a distinctive directory name from your private workbench. Check the
+matched session count after moving machines.
 
 ```bash
 python tools/token-meter/token_meter.py --include-cwd oss-supporter
@@ -220,10 +231,21 @@ publish prompts, responses, raw paths, or session IDs.
 
 ## Status Helpers
 
-The repo also includes GitHub CLI helpers for checking submitted PRs/comments:
+Resume from a GitHub login with Python and the authenticated GitHub CLI.
+Choose a new private output file outside this checkout.
 
 ```bash
-pwsh ./tools/status/oss-status.ps1 -LeadClaimsPath work/lead-claims.md
+python tools/status/review.py snapshot LOGIN ../review-1.json --threads
+python tools/status/review.py inbox ../review-1.json
+python tools/status/review.py impact ../review-1.json
+```
+
+[Compare runs and verify receipts](tools/status/README.md) before preparing
+[one review](templates/batch-review.md). For a private claims ledger, use
+the PowerShell helper below.
+
+```bash
+pwsh ./tools/status/oss-status.ps1 -LeadClaimsPath ../workbench/support/lead-claims.md
 ```
 
 See [tools/status](tools/status/README.md).
@@ -253,7 +275,7 @@ python tools/source-truth/source_truth_check.py path/to/repo --touched docs/exam
 Use the meter to create a private `.local.*` snapshot, review it, then publish a
 sanitized public receipt under [impact/](impact/README.md).
 
-Latest public receipt: [June 7, 2026 checkpoint](impact/2026-06-07.md).
+See the [December checkpoint](impact/2026-12-25.md) for current GitHub totals.
 
 Public receipts should show the useful part:
 
@@ -278,6 +300,7 @@ Read these in order:
 6. [docs/workflow-upgrades.md](docs/workflow-upgrades.md)
 7. [docs/impact-ledger.md](docs/impact-ledger.md)
 8. [docs/adapters.md](docs/adapters.md)
+9. [From uutils to Windows](docs/uutils-to-windows.md)
 
 Then copy [templates/work-slice.md](templates/work-slice.md) for the first
 small support attempt.

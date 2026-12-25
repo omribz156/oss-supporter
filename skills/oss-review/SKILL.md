@@ -8,8 +8,8 @@ description: Check status on already-sent OSS comments and PRs, read maintainer 
 ## Job
 
 Review public work already sent. Decide whether each item is clear, waiting,
-merged/done, blocked, or needs a focused fix. Patch and reply when feedback is
-actionable and small.
+merged/done, blocked, or needs a focused fix. Prepare small fixes and replies
+locally. Get operator approval for the target, patch and message before posting or pushing.
 
 Use `oss-pr-flow` for first-time implementation. Use `oss-scout` for finding
 new leads.
@@ -31,15 +31,31 @@ Suggested public docs in this repo:
 - `templates/status-entry.md`
 - `tools/status/README.md`
 
+For batches with verified receipts, use [flow.py follow](../../tools/status/flow.md#recheck-and-deliver)
+to inspect those destinations directly. Keep earlier approvals with their reviewed items.
+
 ## Status Loop
 
 1. Build the open set from claims, active ledgers, and slice receipts.
 2. For each PR/comment, fetch current public state before deciding.
 3. Separate maintainer feedback, CI state, mergeability, legal/account gates, bot noise, and unrelated failures.
-4. If feedback is actionable and small, patch locally, verify, push, and reply with what changed.
+4. For actionable feedback, verify a focused fix or draft an answer. Show the operator before any public action.
 5. If blocked on user/legal/account action, mark `watch` or `blocked-user`; do not act for the user.
 6. If merged/closed/dropped, update claim and slice outcome, then clean bulky local clones when safe.
 7. If no action is needed, report `clear / waiting for review`.
+
+## Batch review
+
+Start with [the read-only account snapshot](../../tools/status/README.md)
+when claims are incomplete. Use `--threads` and the [offline inbox](../../tools/status/README.md#follow-up-inbox).
+Keep the last reviewed snapshot until triage is complete. Compare the previous snapshot with the same scope.
+Check workflow approvals independently of build results. Read changed threads
+and verify the exact last delivery before preparing a reply. Recheck missing
+items directly, since a search result disappearing cannot prove closure.
+
+Use the [batch review](../../templates/batch-review.md) to separate messages
+ready for approval from receipts and external decisions. Flag the exact
+authorship rule once. Include every permitted draft in the first review.
 
 ## Status Query
 
@@ -49,7 +65,7 @@ Use equivalent forge/API commands. For GitHub CLI:
 gh pr view N --repo OWNER/REPO --json url,state,mergeStateStatus,reviewDecision,isDraft,comments,reviews,statusCheckRollup
 gh pr checks N --repo OWNER/REPO
 gh pr view N --repo OWNER/REPO --comments
-gh api repos/OWNER/REPO/pulls/N/comments
+gh api --paginate repos/OWNER/REPO/pulls/N/comments
 gh issue view N --repo OWNER/REPO --json state,comments,labels,assignees,updatedAt,url
 ```
 
@@ -94,7 +110,8 @@ Patch discipline:
 
 ## Public Reply Rule
 
-Patch first, verify second, reply third.
+Answer questions directly. For code changes, verify first and get approval
+before pushing or replying. Confirm the push landed before saying it did.
 
 Keep replies short:
 

@@ -12,7 +12,47 @@ from datetime import datetime, timezone
 from typing import Any
 
 
-TARGET_RE = re.compile(r"^([^/]+)/([^#]+)#(\d+)$")
+TARGET_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9-]*)/([\w.-]+)#([1-9]\d*)$", re.ASCII)
+
+
+HISTORY = """query($owner:String!, $name:String!, $number:Int!, $endCursor:String) {
+  repository(owner:$owner, name:$name) {
+    issue(number:$number) {
+      timelineItems(first:100, after:$endCursor,
+                    itemTypes:[CROSS_REFERENCED_EVENT, CONNECTED_EVENT]) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          ... on CrossReferencedEvent { source { ... on PullRequest { ...attempt } } }
+          ... on ConnectedEvent { subject { ... on PullRequest { ...attempt } } }
+        }
+      }
+    }
+  }
+}
+fragment attempt on PullRequest { number state url repository { nameWithOwner } }
+"""
+
+
+def prior_attempts(owner, name, number):
+    pages = gh_json(["api", "graphql", "--paginate", "--slurp", "-f", "query=" + HISTORY,
+                     "-f", "owner=" + owner, "-f", "name=" + name, "-F", "number=" + str(number)])
+    attempts = {}
+    more = True
+    for page in pages:
+        if not more or page.get("errors"):
+            raise RuntimeError("Incomplete issue history.")
+        issue = page["data"]["repository"]["issue"]
+        if not issue:
+            raise RuntimeError("Issue history unavailable. Check the issue number.")
+        history = issue["timelineItems"]
+        more = history["pageInfo"]["hasNextPage"]
+        for event in history["nodes"]:
+            pr = event.get("source") or event.get("subject")
+            if pr and pr["repository"]["nameWithOwner"].casefold() == f"{owner}/{name}".casefold():
+                attempts[pr["number"]] = dict(number=pr["number"], state=pr["state"], url=pr["url"])
+    if more:
+        raise RuntimeError("Missing page of issue history.")
+    return [attempts[k] for k in sorted(attempts)]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -36,18 +76,22 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def score_target(target: str) -> dict[str, Any]:
-    match = TARGET_RE.match(target)
-    if not match:
+    match = TARGET_RE.fullmatch(target)
+    if not match or match[2] in (".", ".."):
         return {"target": target, "decision": "error", "score": -100, "risks": ["Target must look like owner/repo#123."]}
 
     owner, repo, number = match.groups()
     repo_name = f"{owner}/{repo}"
     try:
         repo_data = gh_json(["repo", "view", repo_name, "--json", "isArchived,pushedAt,hasIssuesEnabled"])
-        issue = gh_json(["issue", "view", number, "--repo", repo_name, "--json", "state,title,labels,comments,updatedAt,url,body"])
+        issue = gh_json(["api", f"repos/{repo_name}/issues/{number}"])
+        if "pull_request" in issue:
+            raise ValueError("Expected an issue")
+        issue["state"] = issue["state"].upper()
+        attempts = prior_attempts(owner, repo, number)
         dupes = gh_json(["pr", "list", "--repo", repo_name, "--state", "open", "--search", number, "--json", "number,title,url,updatedAt"])
-    except RuntimeError as exc:
-        return {"target": target, "decision": "error", "score": -100, "risks": [str(exc)]}
+    except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+        return {"target": target, "decision": "error", "score": -100, "risks": ["Incomplete GitHub data. Check CLI access and issue history."]}
 
     score = 0
     reasons: list[str] = []
@@ -60,6 +104,9 @@ def score_target(target: str) -> dict[str, Any]:
         score += 2
         reasons.append("Repo active.")
 
+    if issue.get("locked"):
+        score -= 100
+        risks.append("Issue locked.")
     if issue.get("state") != "OPEN":
         score -= 100
         risks.append(f"Issue is {issue.get('state')}.")
@@ -69,24 +116,32 @@ def score_target(target: str) -> dict[str, Any]:
 
     if days_since(repo_data.get("pushedAt")) > 180:
         score -= 8
-        risks.append("Default branch stale.")
+        risks.append("No recent repository push.")
     else:
         score += 2
         reasons.append("Recent repo push.")
 
-    if days_since(issue.get("updatedAt")) > 120:
+    if days_since(issue.get("updated_at")) > 120:
         score -= 4
         risks.append("Issue stale.")
-    comment_count = len(issue.get("comments") or [])
+    comment_count = issue.get("comments", 0)
     if comment_count > 12:
         score -= 3
         risks.append(f"Crowded issue: {comment_count} comments.")
     elif comment_count == 0:
         score += 1
 
-    if dupes:
+    assigned = bool(issue.get("assignees"))
+    if assigned:
+        risks.append("Issue assigned. Check the owner's scope before starting.")
+    open_prs = {row["number"] for row in dupes}
+    open_prs.update(row["number"] for row in attempts if row["state"] == "OPEN")
+    prior = [row for row in attempts if row["state"] != "OPEN"]
+    for row in prior:
+        risks.append(f"Read {row['state'].lower()} reference before proposing a fix: {row['url']}")
+    if open_prs:
         score -= 8
-        risks.append("Open PR mentions target: " + ", ".join(f"#{item['number']}" for item in dupes))
+        risks.append("Possible open PR overlap: " + ", ".join(f"#{n}" for n in sorted(open_prs)))
     else:
         score += 2
         reasons.append("No open PR found by issue-number search.")
@@ -99,12 +154,19 @@ def score_target(target: str) -> dict[str, Any]:
         risks.append("Thin issue body.")
 
     decision = "proceed" if score >= 6 else "watch" if score >= 1 else "skip"
+    if decision == "proceed" and (assigned or prior or open_prs):
+        decision = "watch"
     return {
+        "assigned": assigned,
+        "updated": issue.get("updated_at"),
+        "open_prs": sorted(open_prs),
+        "available": not repo_data.get("isArchived") and not issue.get("locked") and issue.get("state") == "OPEN",
+        "references": attempts,
         "target": target,
         "decision": decision,
         "score": score,
         "title": issue.get("title"),
-        "url": issue.get("url"),
+        "url": issue.get("html_url"),
         "labels": labels,
         "reasons": reasons,
         "risks": risks,
@@ -112,7 +174,7 @@ def score_target(target: str) -> dict[str, Any]:
 
 
 def gh_json(args: list[str]) -> Any:
-    result = subprocess.run(["gh", *args], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    result = subprocess.run(["gh", *args], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or result.stdout.strip())
     return json.loads(result.stdout)

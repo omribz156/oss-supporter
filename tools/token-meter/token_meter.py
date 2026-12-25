@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
-TOOL_VERSION = "0.1.0"
+TOOL_VERSION = "0.2.0"
 
 
 @dataclasses.dataclass
@@ -141,14 +141,14 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
 
     generated_at = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
     return {
-        "schema": "oss-supporter-token-meter/v1",
+        "schema": "oss-supporter-token-meter/v2",
         "tool": {"name": "token-meter", "version": TOOL_VERSION},
         "generated_at": generated_at,
         "filters": {
             "since": args.since,
             "until": args.until,
-            "include_cwd": args.include_cwd,
-            "include_cwd_regex": args.include_cwd_regex,
+            "include_cwd_count": len(include_texts),
+            "include_cwd_regex_count": len(include_regexes),
         },
         "scan": {
             "source": "codex-jsonl",

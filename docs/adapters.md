@@ -11,7 +11,7 @@ clear.
 
 | Adapter | Source | Output | Notes |
 | --- | --- | --- | --- |
-| `tools/token-meter` | Codex JSONL logs | sanitized JSON / Markdown aggregate token reports | local-only by default; `.local.*` outputs are ignored |
+| `tools/token-meter` | Codex JSONL logs | sanitized JSON / Markdown aggregate token reports | Git ignores `impact/*.local.*` |
 | `tools/status` | public GitHub PR/issue state | compact status rows / JSON snapshots | requires authenticated `gh`; keep snapshots local until reviewed |
 | `tools/lead-score` | public GitHub issue metadata | proceed/watch/skip score | requires authenticated `gh`; score is advisory |
 | `tools/repo-capability` | local repo files and installed tools | likely checks / blockers | no network calls |
@@ -36,5 +36,5 @@ Useful next adapters:
 
 - Claude usage export parser
 - OpenAI API usage export parser
-- local ledger summarizer for PR/comment counts
+- importers for other forges using the [GitHub snapshot fields](../tools/status/README.md)
 - public impact badge generator

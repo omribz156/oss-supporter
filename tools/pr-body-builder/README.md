@@ -1,4 +1,25 @@
-# PR Body Builder
+# PR and discussion messages
+
+## Issues, discussions, comments and replies
+
+Prepare an English Markdown body locally. Use the contributor's own text
+where required. Put the target and any new title beside the preview in the
+[operator review](../../docs/public-voice.md#one-review-before-sending).
+
+```bash
+python tools/pr-body-builder/pr_body_builder.py \
+  --message-file ../workbench/message.md \
+  --out ../workbench/preview.md
+```
+
+Both discussion and PR previews default to `AI-assisted.` Use
+`--disclosure` for project-specific wording in either mode. Pass this
+option explicitly even when the work slice mentions a custom disclosure.
+The builder adds the selected footer once. Reuse the same footer when
+rendering a preview again. Without `--out` it prints the preview. Nothing
+is sent. Use the approved text unchanged when publishing.
+
+## Pull requests
 
 Build a safe body file for `gh pr create --body-file`.
 
@@ -7,8 +28,13 @@ python tools/pr-body-builder/pr_body_builder.py \
   --summary "Fix the narrow issue" \
   --verify "git diff --check" \
   --fixes "#123" \
-  --out work/pr-body.local.md
+  --out ../workbench/pr-body.local.md
 ```
 
-The output keeps summary, verification, and disclosure in a consistent shape.
-It is a draft, not a substitute for reviewing project templates and legal text.
+Alternatively, pass `--slice-readme path/to/README.md` with a filled
+[work slice](../../templates/work-slice.md). Use one bullet per line under
+`## Changes` (or `## Summary`) and `## Verification`. Explicit flags override
+the corresponding section. Empty sections produce visible placeholders.
+
+Review the draft against the project's PR template and legal text. Confirm
+the disclosure is accurate and get operator approval before posting.

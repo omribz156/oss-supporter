@@ -51,7 +51,7 @@ python tools/token-meter/token_meter.py --codex-home /path/to/.codex
 The JSON output contains:
 
 - scan metadata
-- applied filters
+- date bounds and counts of directory filters
 - total input, cached input, output, reasoning output, and total tokens
 - totals by day
 - totals by model
@@ -66,6 +66,15 @@ It intentionally does not include:
 - raw JSONL rows
 
 ## Notes
+
+JSON schema v2 replaces `filters.include_cwd` and `filters.include_cwd_regex`
+with `include_cwd_count` and `include_cwd_regex_count`. Keep older JSON exports
+private because they may include full paths or custom expressions.
+
+Directory matching is case-insensitive and includes the whole session if
+any recorded working directory matches. After moving machines, use the new
+workbench directory and check the matched count. A local scan only covers
+the logs you have on this machine.
 
 Token counts are usage estimates from local logs, not invoices. Cached input is
 reported separately because providers often price it differently.

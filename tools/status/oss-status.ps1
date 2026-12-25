@@ -1,7 +1,7 @@
 param(
   [string]$LeadClaimsPath = "work/lead-claims.md",
   [string]$ActiveLedgerPath = "",
-  [string[]]$Statuses = @("active", "sent", "watch", "blocked-user"),
+  [string[]]$Statuses = @("active", "sent", "watch", "blocked-user", "blocked"),
   [string]$JsonOut = "",
   [switch]$IncludePromoted,
   [switch]$ClaimsOnly,
@@ -9,6 +9,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+. "$PSScriptRoot/github.ps1"
 
 function Split-MarkdownRow {
   param([string]$Line)
@@ -57,17 +58,6 @@ function Get-IssueRefs {
   }
 }
 
-function Invoke-GhJson {
-  param([string[]]$GhArgs)
-
-  $output = & gh @GhArgs
-  if ($LASTEXITCODE -ne 0) {
-    throw ($output -join "`n")
-  }
-
-  return ($output -join "`n") | ConvertFrom-Json
-}
-
 function Summarize-Checks {
   param($Checks)
 
@@ -108,10 +98,11 @@ function Get-Action {
   if ($State -eq "CLOSED") { return "cleanup-closed" }
   if ($ReviewDecision -eq "CHANGES_REQUESTED") { return "fix-review" }
   if ($Checks -like "fail:*") {
-    if ($FailedNames -match "(CLA|DCO|EasyCLA|license|legal)") { return "blocked-user" }
+    if ($FailedNames -match "(?<![a-z])(CLA|DCO|EasyCLA|license|legal)(?![a-z])") { return "blocked-user" }
     return "check-ci"
   }
   if ($Kind -eq "issue-comment") { return "watch-comment" }
+  if ($MergeStateStatus -eq "DIRTY") { return "check-conflict" }
   if ($ReviewDecision -eq "APPROVED") { return "watch-merge" }
   if ($MergeStateStatus -eq "CLEAN") { return "clear" }
 
@@ -144,12 +135,34 @@ function Get-LastSignal {
   return "$($last.Text)@$($last.At.ToString("yyyy-MM-dd"))"
 }
 
+function Convert-LegacyClaim {
+  param([hashtable]$Fields)
+
+  if ($Fields.Lead -and $wantedStatuses.Contains($Fields.Status)) {
+    [pscustomobject]@{
+      Lead = $Fields.Lead
+      Status = $Fields.Status
+      Notes = "$($Fields['Public link']) $($Fields.Notes)"
+    }
+  }
+}
+
 function Get-ClaimRows {
   param([string]$Path)
 
+  $legacy = @{}
   foreach ($line in Get-Content -LiteralPath $Path) {
     if ($line -notmatch "^\| " -or $line -match "^\| ---") { continue }
     $cells = @(Split-MarkdownRow $line)
+    # Older copies of the template used one vertical Field/Value table per lead.
+    if ($cells.Count -eq 2) {
+      if ($cells[0] -eq "Lead") {
+        Convert-LegacyClaim $legacy
+        $legacy = @{}
+      }
+      $legacy[$cells[0]] = $cells[1]
+      continue
+    }
     if ($cells.Count -lt 5 -or $cells[0] -eq "Lead") { continue }
     if (-not $wantedStatuses.Contains($cells[1])) { continue }
 
@@ -162,6 +175,7 @@ function Get-ClaimRows {
       Raw = $line
     }
   }
+  Convert-LegacyClaim $legacy
 }
 
 function Get-ActiveLedgerRows {
@@ -232,8 +246,9 @@ $results = foreach ($row in $rows) {
       try {
         $data = Invoke-GhJson -GhArgs @("pr", "view", "$($pr.Number)", "--repo", $repoName, "--json", "url,state,mergedAt,mergeStateStatus,reviewDecision,isDraft,comments,reviews,statusCheckRollup,updatedAt")
         $state = if ($data.mergedAt) { "MERGED" } else { $data.state }
-        $checks = Summarize-Checks $data.statusCheckRollup
-        $failedNames = Get-FailedCheckNames $data.statusCheckRollup
+        $rollup = @(Convert-StatusChecks $data.statusCheckRollup)
+        $checks = Summarize-Checks $rollup
+        $failedNames = Get-FailedCheckNames $rollup
 
         [pscustomobject]@{
           Target = "$(Get-PlainText $row.Lead) -> $repoName#$($pr.Number)"
@@ -336,7 +351,7 @@ if ($JsonOut) {
   if ($dir -and -not (Test-Path -LiteralPath $dir)) {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
   }
-  $results | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $JsonOut -Encoding utf8
+  ConvertTo-Json -InputObject @($results) -Depth 8 | Set-Content -LiteralPath $JsonOut -Encoding utf8
 }
 
 if ($ListRefsOnly) {

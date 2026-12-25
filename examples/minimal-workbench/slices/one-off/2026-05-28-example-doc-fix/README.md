@@ -15,6 +15,10 @@ Example of a narrow workflow/docs support attempt.
 - Issue open at time of support.
 - No duplicate PR before action.
 
+## Changes
+
+- Addressed the scoped workflow lint findings.
+
 ## Verification
 
 - `git diff --check`

@@ -5,6 +5,17 @@ this public and sanitized: name public projects only when the lesson is useful.
 
 ## Before Opening
 
+- Read related closed attempts and the entire discussion. For configuration
+  bugs, identify who owns the value, when it becomes available and which
+  consumers need it. A passing example can still duplicate configuration
+  logic. [Starlight review](https://github.com/withastro/starlight/pull/4541#issuecomment-8059411004)
+- Check the behavior a downstream tool depends on. For example, apply a
+  generated patch with fuzz disabled and compare the resulting bytes. Record
+  newly broken cases separately from failures already present on the base.
+- When upstream fixes an unrelated build failure, test the merge locally.
+  Compare every file in the resulting PR against the last reviewed blobs.
+  Preserve maintainer edits and keep unrelated fixes on their own branches.
+
 - Preserve PR template wording, legal checkboxes, DCO lines, and license
   declarations exactly when a project asks for them.
 - Check project AI policies before patching. Some projects reject AI-generated
@@ -61,7 +72,7 @@ Lead with useful work, not agent theater. A good shape:
 Summary: <what changed>.
 Verification: <what ran>.
 
-Implemented with agent assistance and manually reviewed before submission.
+AI-assisted.
 ```
 
 If the venue has stricter disclosure or AI rules, follow the venue.

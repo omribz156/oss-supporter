@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- Connected issue selection, local Git test capture, batch review, approval records, verified receipts and follow-up in a private workflow.
+- Added comparison for flat Node TAP results and checks for locked GitHub issues.
+
+- Added an inline review inbox, latest workflow attempt selection and per-item review diffs.
+- Added case-by-case regression comparison and issue timeline checks for assigned or previously attempted work.
+
+- Added a read-only GitHub account sweep, snapshot comparison, aggregate counts and exact receipt checks.
+- Added a batch review template, a preview checker for changed files and missing messages, and documented the difference between approval, authorship and delivery.
+- Updated the impact checkpoint and project plan. Added lessons from configuration review and downstream patch tests.
+- Made the check runner discover Python suites and exercise offline PowerShell tests when installed.
+
+- Separated human review, authorship and personal testing in the contribution workflow.
+- Unified PR and discussion previews around `AI-assisted.` and added `--disclosure` for PRs.
+
+- Redacted boundary findings and added checks for home paths and force-added logs.
+- Replaced raw directory filters with counts in token report JSON schema v2.
+- Aligned work slices and lead claims with the helpers. Older Field/Value claims remain readable.
+- Made status snapshots JSON arrays even for zero or one item. Included paginated inline comments, conflict triage and commit statuses.
+- Added offline PowerShell checks and clarified operator approval for follow-ups.
 - Added agent-first entrypoint, minimal workbench example, lifecycle case study, CI checks, and v0.1.5 release notes.
 - Added Markdown output modes for helper tools.
 - Refreshed May 2026 public impact numbers and latest accepted-work examples.
