@@ -1,6 +1,9 @@
 # Review Follow-Up
 
-Maintainer comments are the highest-signal learning source.
+A status request is read-only. During an authorized maintenance pass,
+[standing follow-up scope](delegation.md#routine-follow-ups) covers focused
+patches, tests, branch updates and replies on existing contributions.
+Recapture missing receipts from verified history. Preserve explicit holds.
 
 ## Returning After A Break
 
@@ -18,8 +21,8 @@ Maintainer comments are the highest-signal learning source.
    maintainer edits. A conflict flag alone is no reason to rewrite history.
 5. Record the last reviewed link, date and next action privately. Include the
    complete reply and disclosure with the target and any patch in the
-   [same review](public-voice.md#one-review-before-sending). Carry existing
-   approval forward for unchanged items. Verify the live post and commit.
+   private record. Use [one review](public-voice.md#one-review-before-sending)
+   if requested. Verify the live post and commit.
 
 For an account-wide pass, [create a private snapshot](../tools/status/README.md)
 before opening individual threads. Compare it with the same scope from the

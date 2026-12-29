@@ -127,7 +127,8 @@ key and flags evidence or patch changes when the text stayed the same.
 Both exit nonzero on drift and leave the original untouched. Use `--diff`
 only in a private terminal. If a pinned hash fails, first inspect the changed
 file. Only bring back material changes. Check the live destination
-and the approved wording separately. Neither command grants approval or posts.
+and the exact wording separately. Use [scope checks](flow.md#delegated-runs)
+for delegated work. Neither command grants approval or posts.
 
 ## Compare regression cases
 

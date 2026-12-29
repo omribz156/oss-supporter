@@ -8,8 +8,9 @@ description: Check status on already-sent OSS comments and PRs, read maintainer 
 ## Job
 
 Review public work already sent. Decide whether each item is clear, waiting,
-merged/done, blocked, or needs a focused fix. Prepare small fixes and replies
-locally. Get operator approval for the target, patch and message before posting or pushing.
+merged/done, blocked, or needs a focused fix. A status check stays read-only.
+In [delegated maintenance](../../docs/delegation.md#routine-follow-ups), make
+and verify focused updates, push and reply. Respect explicit review holds.
 
 Use `oss-pr-flow` for first-time implementation. Use `oss-scout` for finding
 new leads.
@@ -39,7 +40,7 @@ to inspect those destinations directly. Keep earlier approvals with their review
 1. Build the open set from claims, active ledgers, and slice receipts.
 2. For each PR/comment, fetch current public state before deciding.
 3. Separate maintainer feedback, CI state, mergeability, legal/account gates, bot noise, and unrelated failures.
-4. For actionable feedback, verify a focused fix or draft an answer. Show the operator before any public action.
+4. For actionable feedback, verify a focused fix or draft an answer. Check scope and the original receipt before delivery.
 5. If blocked on user/legal/account action, mark `watch` or `blocked-user`; do not act for the user.
 6. If merged/closed/dropped, update claim and slice outcome, then clean bulky local clones when safe.
 7. If no action is needed, report `clear / waiting for review`.
@@ -54,8 +55,8 @@ and verify the exact last delivery before preparing a reply. Recheck missing
 items directly, since a search result disappearing cannot prove closure.
 
 Use the [batch review](../../templates/batch-review.md) to separate messages
-ready for approval from receipts and external decisions. Flag the exact
-authorship rule once. Include every permitted draft in the first review.
+needing approval from receipts and external decisions. Flag any personal
+requirement once. Include drafts when review is requested.
 
 ## Status Query
 
@@ -110,7 +111,7 @@ Patch discipline:
 
 ## Public Reply Rule
 
-Answer questions directly. For code changes, verify first and get approval
+Answer questions directly. For code changes, verify first and check scope
 before pushing or replying. Confirm the push landed before saying it did.
 
 Keep replies short:

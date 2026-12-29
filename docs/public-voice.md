@@ -13,17 +13,24 @@ Be useful first. Be transparent. Keep pressure low.
 - Mention AI/agent assistance plainly when opening or updating substantive work.
 - Put disclosure after the useful summary, unless the project asks otherwise.
 - Describe the checks that ran. Attribute personal testing or review only when confirmed.
-- Get operator approval for the target, any patch and the final text before publishing.
+- Check [delegated scope](delegation.md) or the approval for this specific action.
 
-The agent can draft in the contributor's voice. The contributor reviews
-the reasoning and evidence and takes responsibility for the approved work.
-Human review alone requires no rewrite. Check [project expectations](validation-gates.md#assistance-and-review)
-early. When a project asks for the contributor's own words, start from
-their explanation and use only the editing or translation help it permits.
+Write in the shared voice. Human review alone requires no rewrite. Check
+[project expectations](validation-gates.md#assistance-and-review) early.
+Where personal reasoning is required, start from the contributor's explanation
+and use only the editing or translation help permitted.
+
+## Delegated delivery
+
+For a delegated run or routine follow-up, inspect the final message, target,
+evidence and patch privately. Include the applicable disclosure. Send each
+verified contribution as it becomes ready and report the live link afterward.
+Skip stale work. Recheck uncertain writes before retrying. Record delegation
+separately from any personal review.
 
 ## One review before sending
 
-Prepare the actual message for each issue, discussion, PR and reply. Show
+When review is requested, prepare the actual message for each issue, discussion, PR and reply. Show
 the target link, action, title where applicable, complete body and disclosure
 in the same review as the evidence and any diff. Flag authorship requirements
 before drafting. Use `AI-assisted.` as the default closing line. Show any

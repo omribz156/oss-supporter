@@ -20,6 +20,10 @@ editor, or manual workflow that can follow the gates.
 [Run the contribution workflow](tools/status/flow.md) to carry one issue
 from selection through a tested patch, review and follow-up.
 
+[Delegate a project](docs/delegation.md) to receive verified links and test
+results after delivery. Ask for a private review whenever you want to decide
+before sending.
+
 ## Recorded Impact
 
 [25 December 2026 checkpoint](impact/2026-12-25.md) · [Project plan](docs/plan.md)
@@ -61,16 +65,19 @@ Read this repo as the public playbook. Keep private workbench files, local
 clones, raw logs, credentials, account state, and personal notes outside this
 repo.
 
-Start by asking me where I want to begin:
+If I have not already chosen a task, ask where to begin.
 1. Set up my private OSS workbench
 2. Find new OSS projects to help
 3. Follow up existing PRs or issues
 4. Prepare a focused PR or comment
 5. Publish an impact update
 6. Just explain the workflow
+7. Contribute to a project through delivery
 
-Do not scan, clone, patch, post, or open a PR until I choose a starting point.
-Do not take public action until I approve the target and message.
+When I say “go help” a project, I authorize useful, verified contributions
+through publication, even without a timer. Handle routine follow-ups on
+our contributions during maintenance passes. Report links and exceptions.
+Keep status checks and scouting read-only. Respect requests to review first.
 ```
 
 See [START.md](START.md) for first-run setup, modes, and next steps.
@@ -85,12 +92,12 @@ Pick one mode:
 | Learn | You are new to the workflow | A short explanation and recommended next step |
 | Set up | You want a private local workbench | A safe folder layout and starter ledgers |
 | Scout | You want new OSS leads | Candidate issues after reject checks only |
-| Follow up | You already have PRs or comments open | A compact action list |
-| Prepare | You approved one target | A focused comment, repro, docs fix, test, or PR plan |
+| Contribute | You delegate a project | Verified deliveries, checks and any blockers |
+| Follow up | You want existing work maintained | Focused updates and replies within scope |
+| Prepare | You want to review first | A focused comment, repro, docs fix, test, or PR plan |
 | Impact | You want a public receipt | Sanitized aggregate impact draft |
 
-One agent can run the whole workflow. Ask which mode to use before scanning
-or taking action.
+One agent can run the whole workflow. Ask which mode to use only when the goal is unclear.
 Returning after a break? [Rebuild your follow-up list](docs/review-followup.md#returning-after-a-break).
 
 ## Practical Toolkit
@@ -106,6 +113,7 @@ operator:
 | Preflight a repo | `tools/repo-capability` | likely checks and local blockers |
 | Check generated surfaces | `tools/source-truth` | template/source hints |
 | Draft PR text | `tools/pr-body-builder` | body-file safe Markdown |
+| Check delegated work | [flow.py](tools/status/flow.md#delegated-runs) | mission scope or verified follow-up |
 | Check submitted work | `tools/status` | compact follow-up actions |
 | Count impact | `tools/token-meter` | aggregate token totals |
 | Guard public export | `tools/public-boundary` | private-data leak check |
@@ -119,7 +127,7 @@ Use these defaults even when the agent is autonomous:
 
 | Boundary | Default |
 | --- | --- |
-| Public action | The operator reviews the target, diff, evidence and final message [together](docs/public-voice.md#one-review-before-sending) and approves what to send |
+| Public action | Follow [delegated scope](docs/delegation.md) or obtain [specific approval](docs/public-voice.md#one-review-before-sending). Respect personal requirements. |
 | Private data | Keep raw logs, credentials, local notes, and claims outside this repo |
 | Scouting | Reject stale, duplicate, crowded, or unclear targets before cloning |
 | Patches | Prefer focused bug fixes, tests, repros, CI fixes, SDK/API correctness, and small code changes |

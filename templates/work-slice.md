@@ -4,6 +4,8 @@
 
 - Repo:
 - Issue/PR:
+- Authorization source and any limits (mission, follow-up receipt or specific approval):
+- End time or stopping point:
 - Public action:
 - Help type:
 - Status:
@@ -60,4 +62,5 @@ AI-assisted.
 
 ## Outcome
 
-- 
+- Verified URL, author and revision or reason skipped:
+- Follow-up trigger and outstanding decisions:

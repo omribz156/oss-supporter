@@ -11,7 +11,8 @@ Find targets where a small public action lowers maintainer burden. Reject weak
 leads early. Record claims before any expensive or public step.
 
 Use this as the scouting half of the OSS Supporter flow. For implementation
-after a target is chosen, switch to `oss-pr-flow`.
+after a target is chosen, switch to `oss-pr-flow` within a delegated mission.
+If only scouting was requested, stop at the shortlist.
 
 ## First Reads
 

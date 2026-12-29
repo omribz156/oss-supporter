@@ -16,7 +16,7 @@ them directly; other agents can read or paste the instructions as task context.
 ## Design Rules
 
 - Agent-agnostic: no required model, vendor, editor, or operating system.
-- Human-accountable: the operator owns judgment and public action.
+- Operator-directed: follow [delegated scope](../docs/delegation.md) and respect review holds.
 - Public-safe: no raw logs, private paths, account data, or hidden queues.
 - Maintainer-first: do not create work just to create a contribution.
 

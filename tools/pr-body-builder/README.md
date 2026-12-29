@@ -4,7 +4,7 @@
 
 Prepare an English Markdown body locally. Use the contributor's own text
 where required. Put the target and any new title beside the preview in the
-[operator review](../../docs/public-voice.md#one-review-before-sending).
+[private preview](../../docs/public-voice.md#one-review-before-sending).
 
 ```bash
 python tools/pr-body-builder/pr_body_builder.py \
@@ -17,7 +17,7 @@ Both discussion and PR previews default to `AI-assisted.` Use
 option explicitly even when the work slice mentions a custom disclosure.
 The builder adds the selected footer once. Reuse the same footer when
 rendering a preview again. Without `--out` it prints the preview. Nothing
-is sent. Use the approved text unchanged when publishing.
+is sent. Use the checked text unchanged when publishing.
 
 ## Pull requests
 
@@ -37,4 +37,4 @@ Alternatively, pass `--slice-readme path/to/README.md` with a filled
 the corresponding section. Empty sections produce visible placeholders.
 
 Review the draft against the project's PR template and legal text. Confirm
-the disclosure is accurate and get operator approval before posting.
+the disclosure is accurate and check [scope](../../docs/delegation.md) before posting.

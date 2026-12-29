@@ -46,6 +46,129 @@ class WorkflowTests(unittest.TestCase):
     def render(self):
         flow.main(["review", str(self.batch)])
 
+    def delegate(self, *args):
+        self.api.side_effect = None
+        self.api.return_value = {"login": "dev"}
+        flow.main(["mission", str(self.batch), "Example/Project", "--goal", "Fix parser errors", *args])
+
+    def test_delegation_is_explicit_and_distinct_from_review(self):
+        self.render()
+        self.delegate()
+        flow.main(["check", str(self.a)])
+        self.assertFalse(list(self.a.glob("mission-*")))
+        flow.main(["check", str(self.a), "--mission"])
+        self.assertFalse(list(self.a.glob("approved-*")))
+        record, = self.a.glob("mission-*")
+        self.assertEqual(flow.review.read(record)["source"], "mission")
+        self.score.return_value = dict(LEAD, updated="today")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            flow.main(["check", str(self.a), "--mission"])
+        self.score.return_value = LEAD
+        flow.main(["finish", str(self.batch)])
+        with self.assertRaisesRegex(ValueError, "finished"):
+            flow.main(["check", str(self.a), "--mission"])
+        with self.assertRaises(FileExistsError):
+            self.delegate()
+
+    def test_mission_time_account_and_repository(self):
+        self.render()
+        with self.assertRaisesRegex(ValueError, "UTC offset"):
+            self.delegate("--until", "2099-01-01T12:00")
+        with self.assertRaisesRegex(ValueError, "expired"):
+            self.delegate("--until", "2001-01-01T12:00Z")
+        with self.assertRaisesRegex(ValueError, "exact"):
+            flow.main(["mission", str(self.batch), "example/*", "--goal", "Help"])
+        self.delegate("--until", "2099-01-01T12:00+02:00")
+        args = ["check", str(self.a), "--mission"]
+        flow.main(args)
+        self.api.return_value = {"login": "other"}
+        with self.assertRaisesRegex(ValueError, "account"):
+            flow.main(args)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            flow.check_mission(self.batch, [dict(url=URL.replace("project", "project-2"), kind="Comment")])
+        with patch.object(flow, "datetime", wraps=flow.datetime) as clock:
+            self.api.return_value = {"login": "dev"}
+            clock.now.return_value = flow.datetime.fromisoformat("2099-01-01T10:00+00:00")
+            with self.assertRaisesRegex(ValueError, "expired"):
+                flow.main(args)
+
+    def packet_args(self, *actions, **fields):
+        manifest = self.batch / "batch.json"
+        items = [dict(key="A", label="Parser", why="Final line", state="ready",
+                      evidence="A/evidence.md", actions=list(actions), **fields)]
+        flow.save(manifest, items)
+        flow.save(self.preview, flow.packet.render(items, self.batch))
+        return ["scope", str(manifest), "A"]
+
+    def test_packet_mission_checks_all_destinations_and_exact_evidence(self):
+        self.delegate()
+        issue = dict(kind="Issue", url=URL[:-1] + "new", body="A/body.md", title="Missing last line")
+        args = self.packet_args(issue) + ["--mission"]
+        flow.main(args)
+        self.assertFalse(list(self.batch.glob("approved-*")))
+        with self.assertRaisesRegex(ValueError, "outside"):
+            flow.check_mission(self.batch, [issue, dict(issue, url=issue["url"].replace("example", "other"))])
+        with self.assertRaisesRegex(ValueError, "Unsupported"):
+            flow.check_mission(self.batch, [dict(issue, kind="Merge")])
+        (self.a / "evidence.md").write_text("New result", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Preview changed"):
+            flow.main(args)
+
+    def test_packet_rechecks_live_thread_and_requires_evidence_for_pr(self):
+        self.delegate()
+        args = self.packet_args(dict(kind="Comment", url=URL, body="A/body.md")) + ["--mission"]
+        self.api.side_effect = [{"login": "dev"}, dict(html_url=URL, state="closed", locked=False)]
+        with self.assertRaisesRegex(ValueError, "closed or locked"):
+            flow.main(args)
+        self.assertFalse(list(self.batch.glob("mission-*")))
+        self.preview.unlink()
+        (self.batch / "batch.json").unlink()
+        args = self.packet_args(dict(kind="PR", title="Fix", url=URL.replace("issues/7", "compare"),
+                                     body="A/body.md")) + ["--mission"]
+        with self.assertRaisesRegex(ValueError, "tested patch"):
+            flow.main(args)
+
+    def test_followup_after_finish_is_limited_to_verified_thread(self):
+        self.delegate()
+        flow.main(["finish", str(self.batch)])
+        receipt = dict(url=URL + "#issuecomment-9", id=9, who="dev", body="Previous")
+        path = self.root / "old.json"
+        flow.save(path, receipt)
+        reply = dict(kind="Reply", body="A/body.md", url=URL)
+        args = self.packet_args(reply) + ["--follow-up", str(path)]
+        posted = dict(html_url=receipt["url"], id=9, user={"login": "dev"}, body="Previous")
+        thread = dict(html_url=URL, state="open", locked=False)
+        self.api.side_effect = [{"login": "dev"}, posted, thread]
+        flow.main(args)
+        self.assertTrue(list(self.batch.glob("follow-up-*")))
+        for change in (dict(locked=True), dict(state="closed")):
+            self.api.side_effect = [{"login": "dev"}, posted, dict(thread, **change)]
+            with self.assertRaisesRegex(ValueError, "closed or locked"):
+                flow.main(args)
+        with self.assertRaisesRegex(ValueError, "original thread"):
+            flow.check_followup(path, [dict(reply, url=URL+"1")])
+        with self.assertRaisesRegex(ValueError, "our PR"):
+            flow.check_followup(path, [dict(reply, kind="Update")])
+        self.api.side_effect = [{"login": "dev"}, dict(posted, body="Edited")]
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            flow.main(args)
+
+    def test_followup_update_checks_our_pr_head(self):
+        url = URL.replace("issues", "pull")
+        prior = dict(url=url, id=11, who="dev", title="Bug", body="old", sha="abc")
+        path = self.root / "previous.json"
+        flow.save(path, prior)
+        action = dict(url=url, kind="Update", title="Fix", body="A/body.md")
+        flow.save(self.a / "patch", "diff")
+        args = self.packet_args(action, patch="A/patch") + ["--follow-up", str(path)]
+        live = dict(html_url=url, id=11, user={"login": "dev"}, title="Bug", body="old",
+                    head={"sha": "abc"})
+        self.api.side_effect = [{"login": "dev"}, live, dict(html_url=url, state="open", locked=False)]
+        flow.main(args)
+        self.api.side_effect = [{"login": "dev"}, dict(live, head={"sha": "def"})]
+        with self.assertRaisesRegex(ValueError, "mismatch for sha"):
+            flow.main(args)
+
     def test_unfinished_work_can_wait_beside_ready_action(self):
         flow.start(self.batch / "B", LEAD["target"])
         self.render()

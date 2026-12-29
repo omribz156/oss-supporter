@@ -1,4 +1,10 @@
-# Contribution review
+# Contribution report
+
+Mode ___ · Project and goal ___ · Limits or deadline ___ · Prior receipt ___
+
+For delegated work, lead with verified deliveries and outstanding decisions.
+Keep the preview private. For review-first work, show ready actions together.
+Record skipped or superseded items and why. No need to reconfirm delegated work.
 
 Ready to send ___ · Already delivered ___ · Waiting on others ___ · Needs input ___
 
@@ -34,8 +40,8 @@ closed or merged outcomes and any new review lesson. Keep receipts private.
 
 [Render and check the private preview](../tools/status/README.md#private-review-preview) before delivery.
 
-## After approval
+## Delivery
 
 Recheck the target, branch, ownership, earlier receipts and any changed
-guidance. Send approved ready items once. Verify each live object. If a
+guidance. Send authorized items once. Verify each live object. If a
 write is uncertain, look up the destination before considering a retry.

@@ -5,8 +5,8 @@ It works with any model, shell, editor, operating system, or hosting platform.
 
 ## Roles
 
-- The operator reviews the evidence, decides what to send and takes responsibility for the contribution.
-- The agent can investigate, implement, test, draft, publish approved work and follow up.
+- The operator sets [scope and limits](delegation.md) and decides exceptions.
+- The agent can investigate, implement, test, draft, publish authorized work and follow up.
 - Scout: a narrow research pass that finds candidates or checks status.
 - Maintainer: the project owner/reviewer whose time we are trying to save.
 
@@ -19,8 +19,9 @@ It works with any model, shell, editor, operating system, or hosting platform.
 5. Reproduce or source-check the issue.
 6. [Prepare a fix](#confirmed-bugs) for a confirmed bug, or help verify an existing fix.
 7. Verify at a depth matching the risk.
-8. [Review once](public-voice.md#one-review-before-sending) with each target,
-   exact message, disclosure and any diff. Recheck and publish authorized items.
+8. Inspect the exact target, text, disclosure, evidence and diff. Recheck
+   and deliver within scope. Use [one review](public-voice.md#one-review-before-sending)
+   when requested.
 9. Watch review and CI.
 10. Record outcomes and reusable lessons.
 

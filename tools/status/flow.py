@@ -206,12 +206,104 @@ def reviewed(folder, output):
     return item, current[folder.name][1].split()[1]
 
 
-def check(folder, output, approved=False):
+def deadline(value):
+    if value is None:
+        return None
+    end = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
+    require(end.tzinfo is not None, "Include the UTC offset in --until")
+    require(datetime.now(timezone.utc) < end, "Mission expired")
+    return end.isoformat()
+
+
+def mission(root, repos, goal, until):
+    require(goal.strip(), "Describe the delegated work")
+    for repo in repos:
+        require(lead_score.TARGET_RE.fullmatch(repo + "#1") and repo.split("/")[1] not in (".", ".."),
+                "List exact owner/repo names")
+    end = deadline(until)
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    save(root / "mission.json", dict(goal=goal, repos=sorted(set(r.lower() for r in repos)),
+         until=end, login=review.get("user")["login"], opened=datetime.now(timezone.utc).isoformat()))
+    print("Recorded delegated scope. Finish this batch when the run ends.")
+
+
+def check_mission(root, actions):
+    data = review.read(private(root / "mission.json"))
+    require(not (root / "finished.json").exists(), "Mission finished")
+    require(isinstance(data["repos"], list) and data["goal"].strip(), "Invalid mission")
+    for action in actions:
+        url, kind = action["url"], action["kind"]
+        if kind in ("PR", "Issue"):
+            suffix = "compare" if kind == "PR" else "issues/new"
+            match = re.fullmatch(r"https://github\.com/([\w-]+/[\w.-]+)/" + suffix, url, re.ASCII)
+            require(match, "Expected a GitHub compare or new issue URL")
+            repo = match[1]
+        else:
+            require(kind in ("Comment", "Reply"), "Unsupported mission action")
+            repo = review.reference(url)[0]
+        require(repo.lower() in data["repos"], "Destination outside mission")
+    require(review.get("user")["login"] == data["login"], "GitHub account changed")
+    deadline(data["until"])
+    print("Mission scope:", data["goal"], "· until", data["until"] or "end of pass")
+    return dict(source="mission", login=data["login"], opened=data["opened"], until=data["until"])
+
+
+def check_thread(url):
+    repo, _, number, _ = review.reference(url)
+    live = review.get(f"repos/{repo}/issues/{number}")
+    require(live["html_url"] == url.split("#")[0] and live["state"] == "open" and not live["locked"],
+            "Thread moved, closed or locked")
+
+
+def check_followup(receipt, actions):
+    prior = review.read(receipt)
+    url = prior["url"].split("#")[0]
+    _, kind, _, comment = review.reference(prior["url"])
+    for action in actions:
+        require(action["url"].split("#")[0] == url, "Follow-up must target the original thread")
+        review.reference(action["url"])
+        if action["kind"] == "Update":
+            require(kind == "pull" and not comment, "An update needs our PR receipt")
+        else:
+            require(action["kind"] in ("Reply", "Comment"), "Expected a reply or PR update")
+    require(review.get("user")["login"] == prior["who"], "GitHub account changed")
+    review.verify(prior)
+    check_thread(url)
+    return dict(source="follow-up", login=prior["who"], receipt=prior["url"])
+
+
+def log_scope(root, stamp, source):
+    # A previous check is history only. Always run the checks again.
+    path = root / (source["source"] + "-" + stamp + ".json")
+    if not path.exists():
+        save(path, dict(source, fingerprint=stamp, checked=datetime.now(timezone.utc).isoformat()))
+    print("Scope checked. Confirm purpose, upstream rules, evidence and prior delivery. No post made.")
+
+
+def scope(manifest, key, output, receipt):
+    root = manifest.parent
+    items = review.read(manifest)
+    text = packet.render(items, root)
+    require(text == output.read_text(encoding="utf-8"), "Preview changed. Inspect with packet.py --diff.")
+    item = next((i for i in items if i["key"] == key), None)
+    require(item and item["state"] == "ready", "Choose a ready item")
+    actions = item["actions"]
+    if any(a["kind"] in ("PR", "Update") for a in actions):
+        require(item.get("patch"), "Link the tested patch")
+    if receipt:
+        source = check_followup(receipt, actions)
+    else:
+        source = check_mission(root, actions)
+        for action in actions:
+            if action["kind"] in ("Comment", "Reply"):
+                check_thread(action["url"])
+        deadline(source["until"])
+    log_scope(root, packet.entries(text)[key][1].split()[1], source)
+
+
+def check(folder, output, approved=False, delegated=False):
     item, stamp = reviewed(folder, output)
-    approval = folder / ("approved-" + stamp + ".json")
-    if approved and not approval.exists():
-        save(approval, dict(preview=output.name, recorded=datetime.now(timezone.utc).isoformat()))
-    print("Approval recorded for this version" if approval.exists() else "Approval not recorded")
+    require(not (approved and delegated), "Choose one authorization source")
     old = item["lead"]
     fresh = lead(old["target"])
     require(fresh["available"], "Issue locked, closed or archived")
@@ -221,6 +313,14 @@ def check(folder, output, approved=False):
         repo = old["target"].split("#")[0]
         live = review.get(f"repos/{repo}/commits/HEAD")
         require(live["sha"] == item["before"]["base"], "Default branch moved. Check the diff again.")
+    if delegated:
+        source = check_mission(folder.parent, item["actions"])
+        log_scope(folder, stamp, source)
+    else:
+        approval = folder / ("approved-" + stamp + ".json")
+        if approved and not approval.exists():
+            save(approval, dict(preview=output.name, recorded=datetime.now(timezone.utc).isoformat()))
+        print("Approval recorded for this version" if approval.exists() else "Approval not recorded")
     print("Matched review and issue.", *fresh["risks"], "Inspect destination before delivery.", sep="\n")
 
 
@@ -291,6 +391,20 @@ def follow(root, out, previous):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="op", required=True)
+    begin = sub.add_parser("mission", help="Record an operator-delegated contribution run")
+    begin.add_argument("folder", type=private)
+    begin.add_argument("repos", nargs="+", help="Exact owner/repo names")
+    begin.add_argument("--goal", required=True)
+    begin.add_argument("--until", help="ISO 8601 end time with UTC offset for a timed run")
+    finish = sub.add_parser("finish", help="Close a mission to new work")
+    finish.add_argument("folder", type=private)
+    scoped = sub.add_parser("scope", help="Check one ready item from a packet.py preview")
+    scoped.add_argument("manifest", type=private)
+    scoped.add_argument("key")
+    scoped.add_argument("--preview", default="review.md")
+    mode = scoped.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--mission", action="store_true")
+    mode.add_argument("--follow-up", type=private, metavar="RECEIPT")
     scout_cmd = sub.add_parser("scout", help="Rank a few open issues")
     scout_cmd.add_argument("repo")
     scout_cmd.add_argument("--limit", type=int, default=5, choices=range(1, 21))
@@ -311,7 +425,9 @@ def main(argv=None):
         if op == "review":
             cmd.add_argument("--diff", action="store_true")
         elif op == "check":
-            cmd.add_argument("--approved", action="store_true", help="Record operator approval already received")
+            mode = cmd.add_mutually_exclusive_group()
+            mode.add_argument("--mission", action="store_true", help="Check this active delegated batch")
+            mode.add_argument("--approved", action="store_true", help="Record operator approval already received")
         elif op == "record":
             cmd.add_argument("url")
             cmd.add_argument("login")
@@ -323,7 +439,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.op == "scout":
         return scout(args.repo, args.limit)
-    folder = args.folder
+    if args.op == "mission":
+        return mission(args.folder, args.repos, args.goal, args.until)
+    if args.op == "finish":
+        require((args.folder / "mission.json").is_file(), "Missing mission")
+        return save(args.folder / "finished.json", dict(finished=datetime.now(timezone.utc).isoformat()))
+    folder = args.manifest.parent if args.op == "scope" else args.folder
     if args.op == "start":
         return start(folder, args.target)
     if args.op == "run":
@@ -331,11 +452,13 @@ def main(argv=None):
     if args.op == "follow":
         return follow(folder, args.out, args.previous)
     require(re.fullmatch(r"[a-zA-Z0-9_-]+\.md", args.preview), "Choose a Markdown filename")
+    if args.op == "scope":
+        return scope(args.manifest, args.key, folder / args.preview, args.follow_up)
     output = (folder if args.op == "review" else folder.parent) / args.preview
     if args.op == "review":
         return preview(folder, output, args.diff)
     if args.op == "check":
-        return check(folder, output, args.approved)
+        return check(folder, output, args.approved, args.mission)
     return record(folder, output, args.url, args.login, args.id)
 
 

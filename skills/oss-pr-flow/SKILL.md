@@ -15,7 +15,7 @@ Use `oss-scout` first when the target is not yet validated.
 
 For an existing issue, prefer the [contribution workflow](../../tools/status/flow.md)
 when it fits. Run the same focused test on both revisions. Use one private
-review, record approval already received and verify the resulting receipt.
+preview, record delegated scope or actual approval, and verify the receipt.
 
 ## First Reads
 
@@ -44,15 +44,12 @@ After validation, prepare these locally:
 - focused docs, tests, CI, bug fixes or agreed ports
 - routine maintainer feedback updates
 
-Get operator approval for the target, final message and any patch before
-pushing, opening a PR or posting a comment. This includes review follow-ups.
-Provide all discussion text, titles, comments, replies and AI disclosures in
-the first review. Check [project expectations](../../docs/validation-gates.md#assistance-and-review)
-at intake. Group items needing personal input separately. Any clear approval
-of the ready-to-send review authorizes the selected actions. Follow the
-[operator's wording and scope](../../docs/public-voice.md#one-review-before-sending).
+Apply [delegation](../../docs/delegation.md) and check [project expectations](../../docs/validation-gates.md#assistance-and-review)
+at intake. In a delegated run, inspect the private preview, deliver useful
+verified work, and report receipts. Do the same for routine follow-ups.
+Honor a review-first request with [one review](../../docs/public-voice.md#one-review-before-sending)
+of the exact messages, disclosures, checks and diffs. Separate personal input.
 Recheck relevance and prior receipts, send once and verify on GitHub.
-Ask again only about a material change or a new action.
 
 Also ask the operator before:
 
@@ -73,13 +70,13 @@ Also ask the operator before:
 6. Demonstrate the failure before the fix and success afterward where feasible. If another contributor owns the fix, verify their patch instead.
 7. Run focused verification first, then broader checks when cheap and relevant.
 8. Pair any required report with the linked PR in the first review when permitted. If the report goes first, track the fix as active until submitted or explicitly blocked.
-9. Show the operator the final diff and public text. Publish only what they approve.
+9. Check scope and inspect the exact diff and public text. Publish authorized actions.
 10. Update slice, claims, scan notes, and follow-up ledger.
 
 Use the [batch review](../../templates/batch-review.md) even when a batch
 contains only one item. A test report alone leaves the public text unreviewed.
 Verify saved receipts with the [read-only helper](../../tools/status/README.md)
-and compare the remote file list and blobs against the approved tree.
+and compare the remote file list and blobs against the tested tree.
 
 For repeatable matrices, [compare by case ID](../../tools/status/README.md#compare-regression-cases).
 Inspect lost coverage even when the pass count improves. On follow-up use

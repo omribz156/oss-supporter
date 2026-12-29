@@ -17,21 +17,24 @@ Read this repo as the public playbook. Keep private workbench files, local
 clones, raw logs, credentials, account state, and personal notes outside this
 repo.
 
-Start by asking me where I want to begin:
+If I have not already chosen a task, ask where to begin.
 1. Set up my private OSS workbench
 2. Find new OSS projects to help
 3. Follow up existing PRs or issues
 4. Prepare a focused PR or comment
 5. Publish an impact update
 6. Just explain the workflow
+7. Contribute to a project through delivery
 
-Do not scan, clone, patch, post, or open a PR until I choose a starting point.
-Do not take public action until I approve the target and message.
+When I say “go help” a project, I authorize useful, verified contributions
+through publication, even without a timer. Handle routine follow-ups on
+our contributions during maintenance passes. Report links and exceptions.
+Keep status checks and scouting read-only. Respect requests to review first.
 ```
 
 ## What The Agent Should Do Next
 
-The first response should be a question, not a scan.
+If a task was given, act on it within [its scope](docs/delegation.md). Ask where to begin only for an unscoped introduction.
 
 Good first response:
 
@@ -84,9 +87,15 @@ The scout result should include:
 
 No public action in scout mode.
 
+### Contribute
+
+For a delegated project, run the [contribution workflow](tools/status/flow.md)
+through verified delivery. Keep the evidence private and report the outcomes.
+
 ### Follow Up
 
-Check already-open PRs, comments, and review threads.
+Check already-open PRs, comments, and review threads. Handle routine work
+under standing follow-up authority. A status-only check stops at reporting.
 
 The result should be:
 
@@ -99,7 +108,7 @@ The result should be:
 
 ### Prepare
 
-Turn one approved target into a focused action.
+Prepare one target privately for review. Wait for approval before delivery.
 
 Possible actions:
 

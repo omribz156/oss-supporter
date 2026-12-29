@@ -13,7 +13,7 @@ example through each step. Record a link or a test result for each claim.
 | --- | --- |
 | Choose | One real shell task, the best existing Windows alternative and the gap that remains. |
 | Check scope | Current issues, PRs, discussions, assignments, intentional exclusions and a maintainer's position in the target project. |
-| Pick a target | The project that owns the behavior, a pinned base and a feature issue where required. [Microsoft asks for an issue](https://github.com/microsoft/coreutils/blob/main/CONTRIBUTING.md) for new features. Keep public messages behind the operator's review. |
+| Pick a target | The project that owns the behavior, a pinned base and a feature issue where required. [Microsoft asks for an issue](https://github.com/microsoft/coreutils/blob/main/CONTRIBUTING.md) for new features. Check [delegation](delegation.md) and project-specific authorship rules. |
 | Implement | One focused branch per reviewable change. Include a failure or missing command on the baseline, a regression test, help, examples and known differences. |
 | Exercise | Test the exact proposed diff on native Windows x64 and ARM64 for a new Windows command. Check dispatch, redirected input, errors, encoding and real shell behavior. |
 | Install | For a packaging change or new command, [test setup and removal](#test-the-installer) on disposable hosts. Check an upgrade from the published package. |
@@ -177,8 +177,8 @@ git diff --binary "$BASE" HEAD | cmp - "$PATCH"
 Check the run's commit SHA, inputs, selected test counts and job conclusions.
 Recheck the target and competing PRs before publishing. A changed patch or
 base needs fresh evidence. Follow the project's human authorship rules.
-Keep the patch, draft and review links together. Stop before posting unless
-the operator has authorized that action.
+Keep the patch, draft and review links together. Check scope and required
+personal input separately. Lab access alone does not authorize upstream posts.
 
 ## Prove the handoff
 

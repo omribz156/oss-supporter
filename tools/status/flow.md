@@ -9,6 +9,62 @@ Use Python 3.10+, Git and authenticated GitHub CLI. Run from the playbook
 root. Choose a private directory outside any public checkout. Keep command
 arguments and test output free of credentials.
 
+## Delegated runs
+
+Use [the operator's instructions](../../docs/delegation.md) to choose the mode.
+Status and scout commands are read-only. For a delegated project, record one
+private batch before starting. Use exact repositories and a short goal without
+private chat text. Append `--until 2030-01-01T16:00:00Z` with the actual end
+time for a timed run. Omit it for one untimed pass.
+
+```sh
+python tools/status/flow.py mission ../batch example/project --goal "Fix text import errors"
+```
+
+This records the current GitHub CLI login and scope in `mission.json`. Use
+`check ../batch/A --mission` after the [private preview](#recheck-and-deliver).
+Finish the batch after the pass, including on cancellation or a scope change.
+
+```sh
+python tools/status/flow.py finish ../batch
+```
+
+A finished or expired run cannot be reused for new work. Each check reads the
+current account and scope. Mission checks log the item fingerprint separately
+from personal approvals. Never use `--approved` to represent delegation.
+
+### General packets and follow-ups
+
+For [packet.py](README.md#private-review-preview) manifests, keep the preview
+beside the manifest and specify a ready key. Use a fresh private directory
+for follow-ups or keep them beside the finished batch with a new preview name.
+
+```sh
+python tools/status/packet.py ../batch/items.json ../batch/review.md
+python tools/status/flow.py scope ../batch/items.json A --mission
+python tools/status/packet.py ../later/replies.json ../later/review.md
+python tools/status/flow.py scope ../later/replies.json B --follow-up ../batch/A/receipt.json
+```
+
+- Mission packets support `Issue` at `/issues/new`, `PR` at `/compare`,
+  and `Comment` or `Reply` on a GitHub issue or PR. Use full GitHub URLs.
+  Existing threads are checked live for moves, closure and locking.
+- Use `--follow-up` only under actual standing maintenance authority. It checks
+  the account, [original receipt](README.md), current text, applicable PR head,
+  and exact open, unlocked thread. It works after the initial run ends.
+  Use `Reply` or `Comment` for messages. For a code update use `Update` with
+  a title, body, tested patch and our PR receipt. Supply the latest verified
+  receipt after each change. Inspect any mismatch before refreshing it.
+- Both modes compare the whole packet with its saved preview. Each selected
+  action must match scope. Keep personal requirements in `input` and unresolved
+  decisions in `waiting`. Use separate keys for independent destinations.
+
+These commands check scope and write private records only. They cannot judge
+the goal, current operator instructions, maintainer preferences or test quality.
+Inspect these and check for duplicates immediately before each write. For
+other destinations or an invited PR linked to an earlier issue, check the
+scope and live evidence directly and keep a private record. No mass posting.
+
 ## Select and start
 
 ```sh
@@ -68,18 +124,22 @@ python tools/status/flow.py review ../batch
 python tools/status/flow.py review ../batch --diff
 ```
 
-Share the private preview with the operator. Use `--preview review2.md` to
+Inspect privately. Share before sending when review is requested. Use `--preview review2.md` to
 save a revised preview and specify that name on subsequent checks and
 recording. Unchanged items can still use their earlier approval.
 
 ## Recheck and deliver
 
 ```sh
+# Delegated run
+python tools/status/flow.py check ../batch/A --mission
+
+# Alternatively, after individual review
 python tools/status/flow.py check ../batch/A --approved
 ```
 
 Use `--approved` only to record approval already received for this action.
-Omit it to inspect or resume. The local approval record applies to the exact
+Omit both flags for an informational check. The local approval record applies to the exact
 item fingerprint. The command checks the issue's latest activity, availability,
 ownership and linked attempts. PRs also check the default branch against
 the tested base. A changed signal needs inspection. Carry approval forward

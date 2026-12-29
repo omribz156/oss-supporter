@@ -1,6 +1,6 @@
 # Project plan
 
-Updated 26 December 2026. The goal is to spend more time fixing useful
+Updated 29 December 2026. The goal is to spend more time fixing useful
 problems and less time rebuilding the same review by hand.
 
 Use the [contribution workflow](../tools/status/flow.md) for an existing
@@ -12,10 +12,11 @@ other contribution types.
 
 | Step | Reusable support | Decision for the contributor |
 | --- | --- | --- |
+| Delegate | [Mission and follow-up checks](../tools/status/flow.md#delegated-runs) | Define the project, goal and any limits. |
 | Resume | [GitHub snapshots and changes](../tools/status/README.md) | Read the feedback and decide what needs action. |
 | Pick work | [Lead score and repo checks](workflow-upgrades.md) | Check real use, prior attempts, ownership and project rules. |
 | Implement | [Validation gates](validation-gates.md) and [Windows porting](uutils-to-windows.md) | Reproduce the defect and test the behavior people rely on. |
-| Review | [Batch preview](../tools/status/README.md#private-review-preview) with [exact public text](public-voice.md) | Approve the ready items and supply any required personal reasoning. |
+| Review | [Batch preview](../tools/status/README.md#private-review-preview) with [exact public text](public-voice.md) | Review when requested and supply any required personal reasoning. |
 | Deliver | [Receipt verification](../tools/status/README.md) | Confirm branch contents and resolve ambiguous writes before retrying. |
 | Measure | [Aggregate checkpoint](../impact/README.md) | Keep authored merges separate from reports resolved by other people. |
 
@@ -29,7 +30,7 @@ other contribution types.
 3. [Compare cases](../tools/status/README.md#compare-regression-cases) by ID.
    Equal pass counts can hide a regression and an unrelated recovery.
 4. [Compare the review](../tools/status/README.md#private-review-preview) with
-   the saved preview. Carry approval forward for unchanged actions.
+   the saved preview. Check delegated scope or carry approval for unchanged actions.
 
 ## Next improvements to evaluate
 

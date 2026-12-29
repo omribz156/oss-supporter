@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added scoped project missions, separate receipt-based follow-up checks and explicit review holds. Status requests remain read-only.
+
 - Connected issue selection, local Git test capture, batch review, approval records, verified receipts and follow-up in a private workflow.
 - Added comparison for flat Node TAP results and checks for locked GitHub issues.
 

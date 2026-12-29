@@ -23,16 +23,19 @@ Read this repo as the public playbook. Keep private workbench files, local
 clones, raw logs, credentials, account state, and personal notes outside this
 repo.
 
-Start by asking me where I want to begin:
+If I have not already chosen a task, ask where to begin.
 1. Set up my private OSS workbench
 2. Find new OSS projects to help
 3. Follow up existing PRs or issues
 4. Prepare a focused PR or comment
 5. Publish an impact update
 6. Just explain the workflow
+7. Contribute to a project through delivery
 
-Do not scan, clone, patch, post, or open a PR until I choose a starting point.
-Show me the target, diff, checks and final message together for approval before public action.
+When I say “go help” a project, I authorize useful, verified contributions
+through publication, even without a timer. Handle routine follow-ups on
+our contributions during maintenance passes. Report links and exceptions.
+Keep status checks and scouting read-only. Respect requests to review first.
 ```
 
 ## Fast Tool Map
@@ -48,7 +51,7 @@ Show me the target, diff, checks and final message together for approval before 
 
 ## Guardrails
 
-- Use [one review](docs/public-voice.md#one-review-before-sending) for the batch. Carry approval forward for unchanged actions.
+- Follow [delegated scope](docs/delegation.md). When review is requested, [review once](docs/public-voice.md#one-review-before-sending) and carry approval for unchanged items.
 - Keep raw workbench data private.
 - Disclose agent assistance honestly.
 - Reject weak leads before clone/install/patch.
