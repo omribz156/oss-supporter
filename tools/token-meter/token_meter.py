@@ -15,7 +15,22 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
-TOOL_VERSION = "0.2.0"
+TOOL_VERSION = "0.3.0"
+
+try:
+    from compression import zstd
+except ImportError:
+    zstd = None
+
+READ_ERRORS = (OSError, EOFError, UnicodeError) + ((zstd.ZstdError,) if zstd else ())
+
+
+def open_log(path: Path):
+    if path.name.lower().endswith(".jsonl.zst"):
+        if zstd is None:
+            raise OSError("Reading compressed sessions requires Python 3.14+ with Zstandard")
+        return zstd.open(path, "rt", encoding="utf-8")
+    return path.open("r", encoding="utf-8")
 
 
 @dataclasses.dataclass
@@ -124,13 +139,17 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
     sessions_matched = 0
 
     for session_file in files:
-        parsed = parse_session_file(
-            session_file.path,
-            since=since,
-            until=until,
-            include_texts=include_texts,
-            include_regexes=include_regexes,
-        )
+        try:
+            parsed = parse_session_file(
+                session_file.path,
+                since=since,
+                until=until,
+                include_texts=include_texts,
+                include_regexes=include_regexes,
+            )
+        except READ_ERRORS:
+            warnings.append("Unreadable session skipped")
+            continue
         warnings.extend(parsed.warnings)
         if not parsed.matched:
             continue
@@ -183,11 +202,12 @@ def discover_jsonl_files(args: argparse.Namespace) -> list[Path]:
     for root in roots:
         if not root.exists():
             continue
-        if root.is_file() and root.suffix.lower() == ".jsonl":
+        if root.is_file() and root.name.lower().endswith((".jsonl", ".jsonl.zst")):
             files.append(root)
             continue
         if root.is_dir():
-            files.extend(path for path in root.rglob("*.jsonl") if path.is_file())
+            for pattern in ("*.jsonl", "*.jsonl.zst"):
+                files.extend(path for path in root.rglob(pattern) if path.is_file())
     return sorted(set(files), key=lambda path: str(path).lower())
 
 
@@ -201,14 +221,21 @@ def dedupe_session_files(paths: Iterable[Path]) -> list[SessionFile]:
         session_id = read_session_id(path) or session_id_from_filename(path) or str(path.resolve())
         candidate = SessionFile(path=path, session_id=session_id, size=stat.st_size, modified=stat.st_mtime)
         existing = by_id.get(session_id)
-        if existing is None or (candidate.size, candidate.modified) > (existing.size, existing.modified):
+        # Prefer a readable copy. Compressed and plain sizes are not comparable.
+        if existing and existing.path.suffix.lower() != candidate.path.suffix.lower():
+            prefer_candidate = candidate.modified > existing.modified
+            if zstd is None:
+                prefer_candidate = candidate.path.suffix.lower() == ".jsonl"
+            if prefer_candidate:
+                by_id[session_id] = candidate
+        elif existing is None or (candidate.size, candidate.modified) > (existing.size, existing.modified):
             by_id[session_id] = candidate
     return sorted(by_id.values(), key=lambda item: str(item.path).lower())
 
 
 def read_session_id(path: Path) -> str | None:
     try:
-        with path.open("r", encoding="utf-8") as handle:
+        with open_log(path) as handle:
             for index, line in enumerate(handle):
                 if index > 25:
                     return None
@@ -223,7 +250,7 @@ def read_session_id(path: Path) -> str | None:
                     value = payload.get("id")
                     if isinstance(value, str) and value:
                         return value
-    except OSError:
+    except READ_ERRORS:
         return None
     return None
 
@@ -249,12 +276,7 @@ def parse_session_file(
     current_model = "unknown"
     previous_total: TokenTotals | None = None
 
-    try:
-        handle = path.open("r", encoding="utf-8")
-    except OSError as exc:
-        return ParsedSession(False, totals, by_day, by_model, [f"unreadable file skipped: {exc.__class__.__name__}"])
-
-    with handle:
+    with open_log(path) as handle:
         for line_number, line in enumerate(handle, start=1):
             try:
                 obj = json.loads(line)
@@ -340,11 +362,14 @@ def cwd_matches(cwd_values: list[str], include_texts: list[str], include_regexes
 
 
 def usage_from_info(info: dict[str, Any], previous_total: TokenTotals | None) -> TokenTotals:
+    current_total = totals_from_mapping(info.get("total_token_usage"))
+    # A status refresh can repeat the previous request with unchanged counters.
+    if current_total.total > 0 and current_total == previous_total:
+        return TokenTotals()
     last = totals_from_mapping(info.get("last_token_usage"))
     if last.total > 0:
         return last
 
-    current_total = totals_from_mapping(info.get("total_token_usage"))
     if current_total.total <= 0:
         return TokenTotals()
     if previous_total is None:

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Restored the README token meter with a two-period impact snapshot and refreshed GitHub counts.
+- Token meter 0.3.0 handles compressed logs on Python 3.14+ and ignores repeated cumulative usage readings.
+- Changed this revision's license from MIT to MIT + NO CLAUDE (MITNC-1.0). Earlier releases retain their original terms.
+
 - Added scoped project missions, separate receipt-based follow-up checks and explicit review holds. Status requests remain read-only.
 
 - Connected issue selection, local Git test capture, batch review, approval records, verified receipts and follow-up in a private workflow.

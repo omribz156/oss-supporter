@@ -2,6 +2,7 @@ import importlib.util
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
 
 
@@ -18,6 +19,39 @@ spec.loader.exec_module(token_meter)
 
 
 class TokenMeterTests(unittest.TestCase):
+    def test_repeated_counter_does_not_recount_last_usage(self):
+        previous = token_meter.TokenTotals(input=8, output=2, total=10)
+        last = {"input_tokens": 8, "output_tokens": 2, "total_tokens": 10}
+        info = {"last_token_usage": last, "total_token_usage": last}
+        self.assertEqual(token_meter.usage_from_info(info, previous).total, 0)
+        info["total_token_usage"] = {"total_tokens": 20}
+        self.assertEqual(token_meter.usage_from_info(info, previous).total, 10)
+        self.assertEqual(token_meter.usage_from_info({"last_token_usage": last}, previous).total, 10)
+
+    @unittest.skipUnless(sys.version_info >= (3, 14), "stdlib Zstandard needs Python 3.14")
+    def test_compressed_session_and_plain_copy_count_once(self):
+        from compression import zstd
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / "archived_sessions"
+            root.mkdir()
+            data = next(FIXTURE_HOME.rglob("sample.jsonl")).read_bytes()
+            (root / "old.jsonl.zst").write_bytes(zstd.compress(data))
+            args = token_meter.parse_args(["--codex-home", tmp, "--include-cwd", "oss-supporter"])
+            self.assertEqual(token_meter.build_report(args)["tokens"]["total"], 175)
+            (root / "copy.jsonl").write_bytes(data)
+            report = token_meter.build_report(args)
+            self.assertEqual(report["tokens"]["total"], 175)
+            self.assertEqual(report["scan"]["sessions_matched"], 1)
+
+    def test_unreadable_archive_is_visible(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / "sessions"
+            root.mkdir()
+            (root / "old.jsonl.zst").write_bytes(b"bad archive")
+            report = token_meter.build_report(token_meter.parse_args(["--codex-home", tmp]))
+            self.assertEqual(report["scan"]["warnings"], 1)
+            self.assertEqual(report["tokens"]["total"], 0)
+
     def test_cwd_filters_never_appear_in_exports(self):
         args = token_meter.parse_args([
             "--codex-home", str(FIXTURE_HOME),

@@ -15,9 +15,16 @@ Codex JSONL logs:
 - `~/.codex/sessions/**/*.jsonl`
 - `~/.codex/archived_sessions/*.jsonl`
 
+The scanner also finds `.jsonl.zst` in both directories. Reading those files
+requires Python 3.14+ with the standard Zstandard module. Older interpreters
+still process plain logs and count unreadable archives as warnings. Use
+`--fail-on-warnings` to catch partial coverage before sharing a total.
+
 The parser uses `event_msg` rows where `payload.type == "token_count"` and
 counts `payload.info.last_token_usage`. If `last_token_usage` is missing, it
-falls back to a safe delta from `total_token_usage`.
+falls back to a safe delta from `total_token_usage`. When a refresh repeats
+the same positive cumulative counters, the previous request is counted once.
+An equal-sized request with advancing counters still counts.
 
 ## Usage
 

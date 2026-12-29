@@ -2,8 +2,8 @@
 
 This directory holds public aggregate impact snapshots.
 
-Snapshots should be generated from private workbench data, reviewed by a human,
-and committed only after sanitization.
+Generate snapshots from private workbench data. Verify the aggregates,
+check [publication scope](../docs/delegation.md) and sanitize before committing.
 
 Do not commit raw logs or session files.
 
@@ -41,6 +41,7 @@ Add newest first:
 
 | Period | Snapshot | Tokens | Public repos referenced | Accepted / merged outcomes |
 | --- | --- | ---: | ---: | ---: |
+| 2026-12-29 checkpoint | [snapshot](2026-12-29.md) | 2,550,347,591 across two periods | 100 repositories | 62 authored PRs merged |
 | 2026-12-25 checkpoint | [snapshot](2026-12-25.md) | Unmeasured | 99 repositories | 61 authored PRs merged |
 | 2026-06-07 checkpoint | [snapshot](2026-06-07.md) | 1,523,011,192 | 126 tracked items | 60+ |
 | 2026-05 | [snapshot](2026-05.md) | 1,473,567,820 | 121 | 39 |
