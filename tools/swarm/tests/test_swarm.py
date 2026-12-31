@@ -69,18 +69,40 @@ class SwarmTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Mission changed"):
             self.add("B")
 
+    def test_default_claims_enforce_slots_without_probing(self):
+        self.init()
+        self.add("gpu", "gpu")
+        self.add("second", "gpu")
+        self.add("cpu", "cpu")
+        self.add("docs")
+        self.assertEqual(self.cli("claim", "one")["key"], "gpu")
+        self.assertEqual(self.cli("claim", "two")["key"], "cpu")
+        self.assertEqual(self.cli("claim", "three")["key"], "docs")
+        self.assertEqual(self.cli("claim", "four")["state"], "wait")
+        self.assertEqual(self.cli("status")["samples"], {})
+        self.sample.assert_not_called()
+
+    def test_optional_probe_is_per_claim_and_missing_data_is_not_idle(self):
+        self.init()
+        self.add("gpu", "gpu")
+        self.sample.return_value = {}
+        self.assertEqual(self.cli("claim", "one", "--check-hardware")["state"], "wait")
+        self.assertEqual(self.cli("claim", "one")["state"], "running")
+        self.sample.assert_called_once_with(self.root)
+        self.assertEqual(self.cli("status")["samples"], {"count": 1})
+
     def test_dispatch_skips_blocked_lanes_and_honors_selectors(self):
         self.init("--workers", 2)
         self.add("train", "gpu")
         self.add("cpu", "cpu")
         self.add("docs")
         self.sample.return_value = dict(IDLE, gpu_busy_pct=95)
-        first = self.cli("claim", "one")
+        first = self.cli("claim", "one", "--check-hardware")
         self.sample.assert_called_once_with(self.root)
         self.assertEqual(first["key"], "cpu")
         with self.assertRaises(ValueError):
             self.cli("claim", "ONE")
-        self.assertIn("gpu", self.cli("claim", "two", "--key", "train")["blocked"])
+        self.assertIn("gpu", self.cli("claim", "two", "--key", "train", "--check-hardware")["blocked"])
         self.assertEqual(self.cli("claim", "two", "--lane", "cpu")["state"], "empty")
         self.assertEqual(self.cli("claim", "two", "--lane", "light")["key"], "docs")
         self.sample.return_value = IDLE
@@ -93,7 +115,7 @@ class SwarmTests(unittest.TestCase):
         self.sample.side_effect = [dict(IDLE, gpu_busy_pct=92, swap_used_gib=1),
                                    dict(IDLE, cpu_busy_pct=40, disk_free_gib=20)]
         with patch.object(swarm.time, "sleep") as sleep:
-            result = self.cli("claim", "worker", "--wait", 30)
+            result = self.cli("claim", "worker", "--wait", 30, "--check-hardware")
         sleep.assert_called_once()
         self.assertEqual(result["key"], "train")
         self.assertEqual(self.cli("status")["samples"], dict(

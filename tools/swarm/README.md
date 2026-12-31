@@ -19,7 +19,6 @@ local disk outside every public checkout. The examples use a POSIX shell.
 ```sh
 s=tools/swarm/swarm.py
 b=../batch
-python "$s" hardware
 python tools/status/flow.py mission "$b" example/project --goal "Check parser and training regressions"
 python "$s" init "$b" --workers 3 --cpu-slots 1 --gpu-slots 1
 python "$s" add "$b" A example/project:baseline gpu "Measure a local training baseline"
@@ -45,8 +44,8 @@ for one idea. Check upstream activity and existing claims before adding work.
 3. On each handoff, review the result, free the worker for another claim and
    replenish from verified leads within scope. Prioritize feedback, then
    independent fixes. If nothing useful remains, leave the worker idle.
-4. While a long job runs, sample hardware and review any stalls or open
-   slots. Renew ownership at least every 15 minutes during long work. Arrange
+4. Review stalls and open slots. Check hardware when a reading would help
+   decide what to run. Renew ownership every 15 minutes during long work. Arrange
    a process timeout or graceful stop before the real deadline.
 5. Before closing, reconcile pending posts and stop owned processes safely.
    On cancellation close immediately, stop the workers and account for anything
@@ -57,15 +56,13 @@ python "$s" claim "$b" compute --key A
 python "$s" claim "$b" engineer --wait 60
 python "$s" claim "$b" writer
 python "$s" heartbeat "$b" A compute 1
-python "$s" monitor "$b" --samples 5 --interval 60
 python "$s" status "$b"
 ```
 
 A claim returns `wait` with blockers when eligible work cannot start, or
-`empty` when nothing matches. Optional waiting resamples every 15 seconds or at the end of a shorter wait. Monitor emits one JSON object per sample with aggregate readings,
-blocked lanes, stale keys and `needs_work`. When true, look for an independent
-task or review. Status reports the queue without sampling. A stale claim
-(30 minutes without a heartbeat) keeps its slot to avoid duplicate execution.
+`empty` when nothing matches. `--wait` retries the queue every 15 seconds
+or at the end of a shorter wait. A stale claim (30 minutes without a heartbeat)
+keeps its slot to avoid duplicate execution.
 
 ### Worker instructions
 
@@ -146,9 +143,27 @@ roots, even when workers share read-only inputs.
 | cpu | Builds, tests, data preparation | One concurrent job |
 | gpu | Training, GPU tests | One concurrent job |
 
-The queue checks the batch volume and host before each claim. It defers all
-starts on a thermal warning, critical memory pressure, or less than 10 GiB
-free disk. Adjust `--min-disk-gib` at init for the actual workload. Without
+Agents decide when to check hardware. By default, claims and retries enforce
+worker and lane limits without sampling the machine. A heartbeat or status
+check also leaves the sensors alone.
+
+For example, take a snapshot before sharing a GPU, check a specific claim
+when disk space is uncertain, or monitor briefly to diagnose a slowdown.
+Each command below is optional.
+
+```sh
+python "$s" hardware
+python "$s" claim "$b" compute --lane gpu --check-hardware
+python "$s" monitor "$b" --samples 5 --interval 60
+```
+
+`--check-hardware` applies to that claim and its retries. It checks the
+batch volume and host on each attempt. Monitor reports aggregate readings,
+blocked lanes, stale keys and `needs_work` without changing future claims.
+When `needs_work` is true, look for an independent task or review.
+
+A checked claim defers all starts on a thermal warning, critical memory
+pressure, or less than 10 GiB free disk. Adjust `--min-disk-gib` at init for the actual workload. Without
 native pressure, under 5% available memory blocks all starts. A memory
 warning, under 15% available without native pressure or CPU use at or above
 85% defers heavy work. GPU use at or above 80% defers the first GPU job.

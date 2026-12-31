@@ -111,7 +111,8 @@ def dispatch(board, sample, worker=None, key=None, lane=None):
     require(all(j["owner"].lower() != worker.lower() for j in active), "Worker already has a task")
     if key:
         require(job(board, key)["state"] == "queued", "Task is not queued")
-    observe(board, sample)
+    if sample is not None:
+        observe(board, sample)
     waiting = {}
     for name, j in board["jobs"].items():
         if j["state"] != "queued" or (key and key != name) or (lane and lane != j["lane"]):

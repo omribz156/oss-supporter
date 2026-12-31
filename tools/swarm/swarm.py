@@ -98,7 +98,7 @@ def run(args):
     if op == "claim":
         stop = time.monotonic() + args.wait
         while True:
-            sample = probe(root)
+            sample = probe(root) if args.check_hardware else None
             with board.transaction(root) as (data, mission):
                 result = board.dispatch(data, sample, args.worker, args.key, args.lane)
                 result["until"] = mission["until"]
@@ -185,6 +185,8 @@ def main(argv=None):
     cmd.add_argument("task")
     cmd = command("claim", "Reserve the first eligible task")
     cmd.add_argument("worker")
+    cmd.add_argument("--check-hardware", action="store_true",
+                     help="Sample hardware and apply pressure limits on each attempt")
     group = cmd.add_mutually_exclusive_group()
     group.add_argument("--key")
     group.add_argument("--lane", choices=board.LANES)

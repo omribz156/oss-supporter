@@ -1,7 +1,7 @@
 """Decide whether one more task can start, without probing or changing the host."""
 
 
-def reasons(lane: str, sample: dict, active: dict, config: dict) -> list[str]:
+def reasons(lane: str, sample: dict | None, active: dict, config: dict) -> list[str]:
     """Return blockers for a proposed claim. The caller validates slot limits."""
     if lane not in ("light", "cpu", "gpu"):
         raise ValueError(f"Unknown lane: {lane}")
@@ -11,6 +11,11 @@ def reasons(lane: str, sample: dict, active: dict, config: dict) -> list[str]:
         blocked.append("All workers are occupied")
     if lane != "light" and active.get(lane, 0) >= config[f"{lane}_slots"]:
         blocked.append(f"No {lane.upper()} slots available")
+
+    # None means the worker chose a slot-only claim. An empty snapshot
+    # means a requested probe returned no usable readings.
+    if sample is None:
+        return blocked
 
     heavy = lane != "light"
     require_data = heavy and not config["allow_unknown"]
