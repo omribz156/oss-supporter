@@ -11,11 +11,17 @@ arguments and test output free of credentials.
 
 ## Delegated runs
 
+When coordinating several workers, initialize the [swarm queue](../swarm/README.md)
+after recording the mission. In these batches only, the check also requires
+an independent review and reserves one delivery. Reconcile any pending write
+before trying again. Plain batches keep the existing workflow.
+
 Use [the operator's instructions](../../docs/delegation.md) to choose the mode.
 Status and scout commands are read-only. For a delegated project, record one
 private batch before starting. Use exact repositories and a short goal without
 private chat text. Append `--until 2030-01-01T16:00:00Z` with the actual end
-time for a timed run. Omit it for one untimed pass.
+time for a timed run. Omit it for a focused pass or an explicit request
+to [continue without a timer](../swarm/README.md#runs-without-a-timer).
 
 ```sh
 python tools/status/flow.py mission ../batch example/project --goal "Fix text import errors"

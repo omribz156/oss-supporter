@@ -76,10 +76,12 @@ workbench notes private. Report links, checks, limits and any decisions I owe.
 | Explore | “Find a useful issue and tell me who is working on it. No posts.” |
 | Review first | “Prepare a fix and show me the diff, tests and exact message before sending.” |
 | Delegate | “Go help this project.” Add a time limit if you like. |
+| Keep going | “Keep helping while there’s useful work” or “Use up to 10 points of my weekly allowance.” |
 | Follow up | “Handle review feedback on our existing contributions.” |
 
-A status question stays read-only. A delegated run ends after one focused pass
-or at its deadline. Personal sign-offs, costs and changes in scope stay with you.
+A status question stays read-only. Delegation defaults to one focused pass.
+Ask for ongoing work with a deadline, a [usage budget](tools/swarm/README.md#runs-without-a-timer)
+or until useful work runs out. Personal sign-offs, costs and changes in scope stay with you.
 
 [First-time setup](START.md) · [Agent instructions](AGENT_START.md) · [Returning after a break](docs/review-followup.md#returning-after-a-break)
 
@@ -106,6 +108,7 @@ PowerShell 7 is optional. Compressed session logs need Python 3.14+ with Zstanda
 | --- | --- |
 | Choose a lead and check the repo | [Lead score](tools/lead-score/README.md) · [Repo capability](tools/repo-capability/README.md) · [Generated files](tools/source-truth/README.md) |
 | Test and deliver a fix | [Contribution workflow](tools/status/flow.md) · [Message builder](tools/pr-body-builder/README.md) · [Batch report](templates/batch-review.md) |
+| Coordinate parallel work | [Swarm queue, hardware checks and independent reviews](tools/swarm/README.md) |
 | Resume and measure | [Status and receipts](tools/status/README.md) · [Token meter](tools/token-meter/README.md) · [Impact template](templates/impact-snapshot.md) |
 | Keep the workbench private | [Public boundary](tools/public-boundary/README.md) · [Cleanup doctor](tools/cleanup-doctor/README.md) · [Example layout](examples/minimal-workbench/README.md) |
 

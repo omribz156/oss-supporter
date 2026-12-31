@@ -20,6 +20,8 @@ def require(value, message):
 
 def checked_file(root, name, hashes, expected=None):
     path = root / name
+    if (root / ".swarm").exists():
+        require(path.resolve().is_relative_to(root.resolve()), "Swarm evidence must stay inside the batch")
     content = path.read_bytes()
     digest = hashlib.sha256(content).hexdigest()
     require(content.strip(), f"Empty file: {path.name}")
@@ -28,7 +30,7 @@ def checked_file(root, name, hashes, expected=None):
     return content
 
 
-def render(items, root):
+def render(items, root, *, bodies=None):
     groups = {state: [] for state in STATES}
     keys = set()
     actions = set()
@@ -49,6 +51,9 @@ def render(items, root):
         if item.get("patch"):
             checked_file(root, item["patch"], hashes, item.get("patch_sha256"))
             lines.append(f"[Patch](<{item['patch']}>)")
+        if "head" in item:
+            require(re.fullmatch("[0-9a-f]{40}", item["head"]), "Expected a full commit SHA")
+            lines.append(f"Tested head `{item['head']}`")
         if state != "ready":
             require(not item.get("actions"), f"{key}: separate ready actions from other items")
             require(item["reason"].strip(), f"{key}: give the specific reason or receipt")
@@ -61,6 +66,8 @@ def render(items, root):
                         f"{key}: expected a GitHub destination")
                 require(kind.strip(), f"{key}: missing action")
                 body = checked_file(root, action["body"], hashes, action.get("sha256")).decode("utf-8").strip()
+                if bodies is not None:
+                    bodies[key] = body
                 disclosure = action.get("disclosure", "AI-assisted.")
                 require(disclosure.strip() and disclosure in body.splitlines(),
                         f"{key}: missing disclosure")

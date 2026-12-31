@@ -13,6 +13,10 @@ memory.
 
 Use `oss-scout` first when the target is not yet validated.
 
+In an authorized [swarm](../../tools/swarm/README.md), claim one task first.
+Workers stop at the private handoff. A different reviewer checks the exact
+preview. Only the coordinator runs delivery checks and publishes.
+
 For an existing issue, prefer the [contribution workflow](../../tools/status/flow.md)
 when it fits. Run the same focused test on both revisions. Use one private
 preview, record delegated scope or actual approval, and verify the receipt.

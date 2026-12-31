@@ -13,6 +13,7 @@ Rules:
 
 Included tools:
 
+- [swarm coordination](swarm/README.md) for private claims, hardware checks, independent review and a consolidated report
 - [contribution workflow](status/flow.md) for issue selection, test capture, review, delivery receipts and follow-up
 - [lead-score](lead-score/README.md): score one GitHub issue before clone/build effort
 - [repo-capability](repo-capability/README.md): detect likely verification commands and local blockers

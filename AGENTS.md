@@ -41,6 +41,13 @@ reimplement it.
 
 ## Public Action
 
+For authorized parallel runs, use [swarm coordination](tools/swarm/README.md).
+Keep one coordinator responsible for publication. Workers reserve tasks,
+use separate checkouts and return evidence for independent review.
+Agents choose when to sample hardware. Routine claims check slots and
+any requested usage budget. For ongoing work, [refill idle workers](tools/swarm/README.md#runs-without-a-timer)
+at each handoff. Report the actual stop reason.
+
 Follow [delegation and follow-up](docs/delegation.md). An operator can authorize
 a project mission or routine maintenance in advance. Publish verified work in
 scope without a second approval. Preserve explicit review holds. Status checks
