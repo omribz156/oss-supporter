@@ -28,8 +28,12 @@ The coordinator keeps responsibility for public actions, workload limits,
 independent reviews, cancellation and the final report.
 
 1. Record the goal, repositories, account, limits and any deadline privately.
-   For an untimed request, complete a focused pass. Stop when the useful work
-   is delivered, blocked or exhausted. Respect a pause or cancellation immediately.
+   Default to one focused pass. For “keep going”, timed work or a
+   [usage budget](../tools/swarm/README.md#runs-without-a-timer), review and
+   replenish within scope after each batch. Check for other useful leads when
+   the queue empties. Stop at the first limit or when all useful work is
+   delivered, blocked or exhausted. Respect a pause or cancellation immediately.
+   Record the stop reason. Never spend allowance just to hit a target.
 2. Refresh the project notes. Link contribution instructions and maintainer
    decisions. Check permitted assistance, expected tests, discussion order and
    the team's current review load. Prioritize existing feedback over new work.

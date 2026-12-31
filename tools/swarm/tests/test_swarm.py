@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import time
 from threading import Barrier
 import unittest
 from unittest.mock import patch
@@ -212,9 +213,115 @@ class SwarmTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cli("hold", "A", "restart")
         self.assertTrue(self.cli("status")["needs_work"])
+        self.assertFalse(self.cli("status")["refill"])
         report = self.cli("report")
         for part in ("Check fixtures", "done", "example/tools:a", "reviewer two", "verified results"):
             self.assertIn(part, report)
+
+    def usage(self, used, minutes=10080, reset=None):
+        return self.cli("usage", "--used-percent", used, "--window-minutes", minutes,
+                        "--reset-at", reset or self.reset)
+
+    def test_points_survive_refills_and_stop_at_the_original_floor(self):
+        self.init("--use-points", 10)
+        self.reset = int(time.time()) + 3600
+        self.add("A")
+        self.assertEqual(self.cli("claim", "one")["state"], "refresh")
+        self.assertEqual(self.usage(5)["floor"], 85)
+        self.cli("claim", "one")
+        self.assertEqual(self.usage(6)["points_left"], 9)
+        self.assertTrue(self.cli("status")["refill"])
+        self.assertTrue(self.cli("status")["needs_work"])
+        self.add("B")
+        self.assertEqual(self.cli("claim", "two")["key"], "B")
+        self.add("C")
+        self.assertEqual(self.usage(15)["action"], "stop")
+        self.assertIn("reserve 85%", self.cli("report"))
+        self.assertFalse(self.cli("status")["needs_work"])
+        self.assertEqual(self.cli("dispatch", "three")["assignments"], [])
+        self.assertEqual(self.cli("claim", "three", "--wait", 60)["state"], "stop")
+        with self.assertRaisesRegex(ValueError, "closed"):
+            self.usage(1)
+        with self.assertRaisesRegex(ValueError, "Reserve reached"):
+            board.gate(self.root, {"key": "C"}, None, "operator", "")
+        self.cli("hold", "A", "stopped safely", "--stopped")
+
+    def test_refresh_preserves_start_and_window(self):
+        self.init("--use-points", 10)
+        self.reset = int(time.time()) + 3600
+        self.assertEqual(self.usage(101)["action"], "refresh")
+        self.usage(8)
+        self.assertEqual(self.usage(9, 300)["action"], "refresh")
+        self.assertFalse(self.cli("status")["needs_work"])
+        self.assertEqual(self.usage(9)["floor"], 82)
+        self.assertEqual(self.cli("usage", "--unavailable")["action"], "refresh")
+        self.assertEqual(self.usage(7)["action"], "refresh")
+        self.assertEqual(self.usage(10)["points_left"], 8)
+        with patch("time.time", return_value=time.time() + 901):
+            self.assertEqual(self.cli("claim", "one")["state"], "refresh")
+        self.assertEqual(self.usage(11, reset=self.reset + 30)["action"], "stop")
+        self.assertEqual(self.cli("status")["usage"]["action"], "stop")
+
+    def test_floor_already_reached_and_invalid_reset_units(self):
+        self.init("--keep-percent", 85)
+        self.reset = int(time.time()) + 1000
+        self.assertEqual(self.usage(5, reset=self.reset * 1000)["action"], "refresh")
+        self.assertEqual(self.usage(15)["action"], "stop")
+        self.assertFalse(self.cli("status")["refill"])
+
+    def test_dispatch_competing_waves(self):
+        self.init()
+        for key in "ABC":
+            self.add(key)
+        barrier = Barrier(2)
+
+        def fill(name):
+            barrier.wait(timeout=10)
+            with board.transaction(self.root) as (data, mission):
+                return swarm.fill(data, mission, [name, "shared"], None)["assignments"]
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jobs = sum(pool.map(fill, ["one", "two"]), [])
+        self.assertEqual(len(jobs), 3)
+        self.assertEqual({j["key"] for j in jobs}, {"A", "B", "C"})
+        self.assertEqual({j["owner"] for j in jobs}, {"one", "two", "shared"})
+
+    def test_absolute_floor_and_reset(self):
+        self.init("--keep-percent", 85)
+        self.reset = int(time.time()) + 60
+        self.assertEqual(self.usage(12)["points_left"], 3)
+        with patch("time.time", return_value=self.reset):
+            self.assertEqual(self.cli("status")["usage"]["action"], "stop")
+            with self.assertRaisesRegex(ValueError, "closed"):
+                self.usage(0, reset=self.reset + 3600)
+        self.assertEqual(self.usage(17)["action"], "stop")
+
+    def test_dispatch_one_probe_for_a_wave_and_skip_busy_workers(self):
+        self.init("--continuous")
+        for key, lane in (("A", "gpu"), ("B", "gpu"), ("C", "light"), ("D", "cpu")):
+            self.add(key, lane)
+        wave = self.cli("dispatch", "one", "ONE", "two", "three", "--check-hardware")
+        self.assertEqual([job["key"] for job in wave["assignments"]], ["A", "C", "D"])
+        self.assertEqual(self.cli("status")["samples"]["count"], 1)
+        self.assertFalse(wave["needs_work"])
+        (self.root / "local.md").write_text("result", encoding="utf-8")
+        self.cli("submit", "A", "one", 1, "--evidence", "local.md")
+        wave = self.cli("dispatch", "two", "one", "three")
+        self.assertEqual(wave["pending"]["review"], ["A"])
+        self.assertEqual(wave["assignments"][0]["key"], "B")
+        self.sample.assert_called_once()
+        self.assertIn("until useful work runs out", self.cli("report"))
+
+    def test_dispatch_refill_if_only_busy_lanes_are_queued(self):
+        self.init("--continuous")
+        self.add("A", "gpu")
+        self.add("B", "gpu")
+        wave = self.cli("dispatch", "one", "two")
+        self.assertTrue(wave["needs_work"])
+        self.assertTrue(wave["refill"])
+        self.assertTrue(wave["blocked"]["gpu"])
+        self.assertTrue(self.cli("status")["needs_work"])
+        self.sample.assert_not_called()
 
     def test_monitor_never_claims_work(self):
         self.init()

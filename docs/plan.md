@@ -13,7 +13,7 @@ other contribution types.
 | Step | Reusable support | Decision for the contributor |
 | --- | --- | --- |
 | Delegate | [Mission and follow-up checks](../tools/status/flow.md#delegated-runs) | Define the project, goal and any limits. |
-| Coordinate | [Swarm queue](../tools/swarm/README.md) | Choose independent tasks and limit simultaneous CPU and GPU work. |
+| Coordinate | [Swarm queue](../tools/swarm/README.md) | Fill idle workers, limit CPU and GPU jobs and honor any usage reserve. |
 | Resume | [GitHub snapshots and changes](../tools/status/README.md) | Read the feedback and decide what needs action. |
 | Pick work | [Lead score and repo checks](workflow-upgrades.md) | Check real use, prior attempts, ownership and project rules. |
 | Implement | [Validation gates](validation-gates.md) and [Windows porting](uutils-to-windows.md) | Reproduce the defect and test the behavior people rely on. |

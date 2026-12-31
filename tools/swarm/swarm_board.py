@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import policy
+import usage_budget
 
 LANES = ("light", "cpu", "gpu")
 ROOT = Path(__file__).resolve().parents[2]
@@ -105,14 +106,17 @@ def dispatch(board, sample, worker=None, key=None, lane=None):
     active = [j for j in board["jobs"].values() if j["state"] == "running"]
     counts = {kind: sum(j["lane"] == kind for j in active) for kind in LANES}
     gates = {kind: policy.reasons(kind, sample, counts, board["config"]) for kind in LANES}
+    quota = usage_budget.checkpoint(board)
+    if quota["action"] != "continue":
+        if worker is not None:
+            return dict(state=quota["action"], usage=quota)
+        return {kind: [quota["reason"]] for kind in LANES}
     if worker is None:
         return gates
     slug(worker)
     require(all(j["owner"].lower() != worker.lower() for j in active), "Worker already has a task")
     if key:
         require(job(board, key)["state"] == "queued", "Task is not queued")
-    if sample is not None:
-        observe(board, sample)
     waiting = {}
     for name, j in board["jobs"].items():
         if j["state"] != "queued" or (key and key != name) or (lane and lane != j["lane"]):
@@ -164,6 +168,7 @@ def gate(root, item, entry, login, body):
     if not (root / ".swarm").exists():
         return
     with transaction(root) as (board, mission):
+        usage_budget.require_capacity(board)
         j = job(board, item["key"])
         require(j["state"] == "ready" and j["fingerprint"] == digest(entry),
                 "Swarm task needs independent review of this exact preview")

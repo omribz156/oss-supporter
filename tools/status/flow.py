@@ -244,7 +244,7 @@ def check_mission(root, actions):
         require(repo.lower() in data["repos"], "Destination outside mission")
     require(review.get("user")["login"] == data["login"], "GitHub account changed")
     deadline(data["until"])
-    print("Mission scope:", data["goal"], "· until", data["until"] or "end of pass")
+    print("Mission scope:", data["goal"], "· until", data["until"] or "mission closure")
     return dict(source="mission", login=data["login"], opened=data["opened"], until=data["until"])
 
 
