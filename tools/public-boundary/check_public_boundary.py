@@ -86,6 +86,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 def scan(root: Path) -> list[Finding]:
     findings: list[Finding] = []
     for path in iter_publishable_files(root):
+        if ".swarm" in path.relative_to(root).parts or path.name.startswith("board.sqlite3"):
+            findings.append(Finding(path, "private-swarm", None, "private swarm state"))
+            continue
         if ".local." in path.name:
             findings.append(Finding(path, "local-artifact", None, "local review artifact should stay untracked"))
         if path.suffix.lower() in {".jsonl", ".log"}:

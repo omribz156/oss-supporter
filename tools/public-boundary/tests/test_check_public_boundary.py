@@ -22,6 +22,14 @@ class PublicBoundaryTests(unittest.TestCase):
 
             self.assertEqual(scan(root), [])
 
+    def test_swarm_state_is_private_even_in_a_binary_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".swarm").mkdir()
+            (root / ".swarm" / "board.sqlite3").write_bytes(b"\xff")
+            (root / "board.sqlite3-journal").touch()
+            self.assertEqual([item.rule for item in scan(root)], ["private-swarm"] * 2)
+
     def test_private_path_is_flagged(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

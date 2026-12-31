@@ -1,6 +1,6 @@
 # Project plan
 
-Updated 29 December 2026. The goal is to spend more time fixing useful
+Updated 31 December 2026. The goal is to spend more time fixing useful
 problems and less time rebuilding the same review by hand.
 
 Use the [contribution workflow](../tools/status/flow.md) for an existing
@@ -13,6 +13,7 @@ other contribution types.
 | Step | Reusable support | Decision for the contributor |
 | --- | --- | --- |
 | Delegate | [Mission and follow-up checks](../tools/status/flow.md#delegated-runs) | Define the project, goal and any limits. |
+| Coordinate | [Swarm queue](../tools/swarm/README.md) | Choose independent tasks and limit simultaneous CPU and GPU work. |
 | Resume | [GitHub snapshots and changes](../tools/status/README.md) | Read the feedback and decide what needs action. |
 | Pick work | [Lead score and repo checks](workflow-upgrades.md) | Check real use, prior attempts, ownership and project rules. |
 | Implement | [Validation gates](validation-gates.md) and [Windows porting](uutils-to-windows.md) | Reproduce the defect and test the behavior people rely on. |
@@ -33,6 +34,10 @@ other contribution types.
    the saved preview. Check delegated scope or carry approval for unchanged actions.
 
 ## Next improvements to evaluate
+
+- In the first parallel contribution run, measure whether independent work
+  delays the longest job. Record blocked starts, stale claims, review
+  corrections and any duplicates. Compare with the same workload alone.
 
 - The [case comparator](../tools/status/README.md#compare-regression-cases)
   reads Cargo, flat Node TAP and structured JSON. Check whether real batches

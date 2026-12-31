@@ -22,6 +22,11 @@ consumer or unrelated project needs its own scope.
 
 ## One run
 
+When the operator authorizes a swarm, [coordinate the workers](../tools/swarm/README.md)
+under one mission. Each worker gets a bounded task and a separate checkout.
+The coordinator keeps responsibility for public actions, workload limits,
+independent reviews, cancellation and the final report.
+
 1. Record the goal, repositories, account, limits and any deadline privately.
    For an untimed request, complete a focused pass. Stop when the useful work
    is delivered, blocked or exhausted. Respect a pause or cancellation immediately.

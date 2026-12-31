@@ -11,6 +11,11 @@ arguments and test output free of credentials.
 
 ## Delegated runs
 
+When coordinating several workers, initialize the [swarm queue](../swarm/README.md)
+after recording the mission. In these batches only, the check also requires
+an independent review and reserves one delivery. Reconcile any pending write
+before trying again. Plain batches keep the existing workflow.
+
 Use [the operator's instructions](../../docs/delegation.md) to choose the mode.
 Status and scout commands are read-only. For a delegated project, record one
 private batch before starting. Use exact repositories and a short goal without

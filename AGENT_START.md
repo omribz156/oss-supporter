@@ -43,6 +43,7 @@ Keep status checks and scouting read-only. Respect requests to review first.
 | Mode | Start here |
 | --- | --- |
 | Issue through follow-up | [Private contribution workflow](tools/status/flow.md) |
+| Authorized parallel work | [Swarm queue and worker instructions](tools/swarm/README.md) |
 | Scout | `tools/lead-score` plus `docs/validation-gates.md` |
 | Prepare PR | `tools/repo-capability`, `tools/source-truth`, `tools/pr-body-builder` |
 | Follow up | `tools/status` plus `docs/review-followup.md` |

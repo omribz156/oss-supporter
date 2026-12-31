@@ -41,6 +41,10 @@ reimplement it.
 
 ## Public Action
 
+For authorized parallel runs, use [swarm coordination](tools/swarm/README.md).
+Keep one coordinator responsible for publication. Workers reserve tasks,
+use separate checkouts and return evidence for independent review.
+
 Follow [delegation and follow-up](docs/delegation.md). An operator can authorize
 a project mission or routine maintenance in advance. Publish verified work in
 scope without a second approval. Preserve explicit review holds. Status checks

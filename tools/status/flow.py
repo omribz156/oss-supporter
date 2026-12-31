@@ -280,6 +280,37 @@ def log_scope(root, stamp, source):
     print("Scope checked. Confirm purpose, upstream rules, evidence and prior delivery. No post made.")
 
 
+def swarm_module():
+    sys.path.insert(0, str(review.ROOT / "tools" / "swarm"))
+    import swarm_board
+    return swarm_board
+
+
+def finish(root):
+    require((root / "mission.json").is_file(), "Missing mission")
+
+    def close():
+        save(root / "finished.json", dict(finished=datetime.now(timezone.utc).isoformat()))
+
+    if not (root / ".swarm").exists():
+        return close()
+    # Serialize closure with the last claim. Cancellation must always be possible.
+    with swarm_module().transaction(root, read=True) as (data, _):
+        close()
+        for key, task in data["jobs"].items():
+            if task["state"] in ("running", "delivering"):
+                print(key, task["state"], "at close. Check processes and reconcile any posting separately.")
+
+
+def swarm_gate(root, item, entry, login):
+    """A swarm batch also needs an independent review of this exact action."""
+    if (root / ".swarm").exists():
+        bodies = {}
+        current = packet.entries(packet.render([item], root, bodies=bodies))[item["key"]]
+        require(entry == current, "Swarm handoff changed during checks")
+        swarm_module().gate(root, item, entry, login, bodies[item["key"]])
+
+
 def scope(manifest, key, output, receipt):
     root = manifest.parent
     items = review.read(manifest)
@@ -298,7 +329,9 @@ def scope(manifest, key, output, receipt):
             if action["kind"] in ("Comment", "Reply"):
                 check_thread(action["url"])
         deadline(source["until"])
-    log_scope(root, packet.entries(text)[key][1].split()[1], source)
+    entry = packet.entries(text)[key]
+    swarm_gate(root, item, entry, source["login"])
+    log_scope(root, entry[1].split()[1], source)
 
 
 def check(folder, output, approved=False, delegated=False):
@@ -313,8 +346,13 @@ def check(folder, output, approved=False, delegated=False):
         repo = old["target"].split("#")[0]
         live = review.get(f"repos/{repo}/commits/HEAD")
         require(live["sha"] == item["before"]["base"], "Default branch moved. Check the diff again.")
-    if delegated:
+    if delegated or (approved and (folder.parent / ".swarm").exists()):
         source = check_mission(folder.parent, item["actions"])
+        if (folder.parent / ".swarm").exists():
+            entry = packet.entries(output.read_text(encoding="utf-8"))[folder.name]
+            require(entry[1].split()[1] == stamp, "Preview changed during checks")
+            swarm_gate(folder.parent, item, entry, source["login"])
+    if delegated:
         log_scope(folder, stamp, source)
     else:
         approval = folder / ("approved-" + stamp + ".json")
@@ -396,8 +434,8 @@ def main(argv=None):
     begin.add_argument("repos", nargs="+", help="Exact owner/repo names")
     begin.add_argument("--goal", required=True)
     begin.add_argument("--until", help="ISO 8601 end time with UTC offset for a timed run")
-    finish = sub.add_parser("finish", help="Close a mission to new work")
-    finish.add_argument("folder", type=private)
+    finish_cmd = sub.add_parser("finish", help="Close a mission to new work")
+    finish_cmd.add_argument("folder", type=private)
     scoped = sub.add_parser("scope", help="Check one ready item from a packet.py preview")
     scoped.add_argument("manifest", type=private)
     scoped.add_argument("key")
@@ -442,8 +480,7 @@ def main(argv=None):
     if args.op == "mission":
         return mission(args.folder, args.repos, args.goal, args.until)
     if args.op == "finish":
-        require((args.folder / "mission.json").is_file(), "Missing mission")
-        return save(args.folder / "finished.json", dict(finished=datetime.now(timezone.utc).isoformat()))
+        return finish(args.folder)
     folder = args.manifest.parent if args.op == "scope" else args.folder
     if args.op == "start":
         return start(folder, args.target)
